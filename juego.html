@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El Pacto de Ceniza · Juego</title>
+<!-- Estilos del juego -->
+<link rel="stylesheet" href="juego.css?v=91">
+</head><body>
+<!-- ===== Estructura de la pantalla de juego (HUD, canvas, barra de botones) ===== -->
+<div id="wrap">
+<div id="hud"><b id="turn">Turno 1</b><b id="goldb" style="color:#f4d27c;margin-left:12px">Oro 0</b><span id="fps" aria-live="off" style="color:var(--gold);font-variant-numeric:tabular-nums">30 FPS</span><span id="info">Toca una heroína para empezar.</span></div>
+<div id="stage"><canvas id="c"></canvas><div id="menu" hidden></div><div id="turnbar" hidden><canvas id="tbBase"></canvas><img id="tbHl" alt=""><div id="tbSlots"></div></div><div id="cpanel" hidden><img id="cpBase" alt=""><canvas id="cpFace" width="168" height="248"></canvas><div id="cpName"></div><div id="cpSub"></div><div id="cpStats"></div><div id="cpHp"><i></i></div><div id="cpHpTxt"></div></div><div id="toast" hidden></div><div id="cutin" hidden><div class="ci-dim"></div><div class="ci-box"><img class="ci-fx" alt=""><img class="ci-ch" alt=""><img class="ci-tx" alt=""></div></div></div>
+<div id="bar"><button id="rl" aria-label="Rotar izquierda">⟲</button> <button id="rr" aria-label="Rotar derecha">⟳</button> <button id="cancel">Cancelar</button> <button id="end" class="pri">Terminar turno</button> <button id="fs" aria-label="Pantalla completa" title="Pantalla completa">⛶</button></div>
+<div id="log"></div><div id="loot"></div>
+</div>
+
+<!-- ===== Código del juego: se carga en este orden (ver MAPA_DEL_CODIGO.md) ===== -->
+<script src="juego-01-base.js?v=91"></script>
+<script src="juego-02-rig-animacion.js?v=91"></script>
+<script src="juego-03-datos.js?v=91"></script>
+<script src="juego-04-botin.js?v=91"></script>
+<script src="juego-05-estado.js?v=91"></script>
+<script src="juego-06-monstruos.js?v=91"></script>
+<script src="juego-07-novela-visual.js?v=91"></script>
+<script src="juego-08-campamento-base.js?v=91"></script>
+<script src="juego-09-grupo-aldea.js?v=91"></script>
+<script src="juego-10-monturas-bestias.js?v=91"></script>
+<script src="juego-11-campamento.js?v=91"></script>
+<script src="juego-12-rondas-aldea.js?v=91"></script>
+<script src="juego-13-npcs-burdel-huevo.js?v=91"></script>
+<script src="juego-14-textos.js?v=91"></script>
+<script src="juego-15-magia-elementos.js?v=91"></script>
+<script src="juego-16-armaduras-estados.js?v=91"></script>
+<script src="juego-17-guardado.js?v=91"></script>
+<script src="juego-18-combate.js?v=91"></script>
+<script src="juego-19-menu-acciones.js?v=91"></script>
+<script src="juego-20-interfaz-entrada.js?v=91"></script>
+<script src="juego-21-render-arranque.js?v=91"></script>
+</body></html>

@@ -1,0 +1,940 @@
+/* ===========================================================================
+ * creador.js · Lógica del creador de personajes (raza, clase, apariencia, personalidad,
+ * afinidad). Al confirmar envía el personaje a la página con postMessage
+ * (CUSTOM_CHARACTER_READY) y lo guarda en localStorage (custom_tactical_character).
+ * =========================================================================== */
+
+const BODIES = [
+    {
+      id: "estandar",
+      name: "Estándar",
+      src: "assets/235ec7ca8309c640.webp",
+      thumb: "assets/ee5e1bad7acaa877.webp",
+      faces: [
+        {
+          id: "estandar_rostro_seria",
+          name: "Seria",
+          src: "assets/c37f82d1be90e6e2.webp",
+          thumb: "assets/1010b4a7ad33a7de.webp",
+        },
+        {
+          id: "estandar_rostro_alegre",
+          name: "Alegre",
+          src: "assets/bda2fae820995a6d.webp",
+          thumb: "assets/61ebd02958bb6c01.webp",
+        },
+        {
+          id: "estandar_rostro_picara",
+          name: "Pícara",
+          src: "assets/eff5c8b4d0670c2f.webp",
+          thumb: "assets/df775c324f35b35b.webp",
+        },
+        {
+          id: "estandar_rostro_fiera",
+          name: "Fiera",
+          src: "assets/3320ef7629419ca9.webp",
+          thumb: "assets/7538787f65719b85.webp",
+        },
+        {
+          id: "estandar_rostro_serena",
+          name: "Serena",
+          src: "assets/f45f807b0451be85.webp",
+          thumb: "assets/6f0461ba698e8a17.webp",
+        },
+      ],
+      hair: [
+        {
+          id: "estandar_pelo_trenza",
+          name: "Trenza",
+          imgs: {
+            negro: {
+              src: "assets/e44c069457f17d40.webp",
+              thumb:
+                "data:image/webp;base64,UklGRkQIAABXRUJQVlA4TDgIAAAvK8AYEBVZmv7/cSOlJeecc5RkjbMnz5Jzzjm+BF4A778kj6W+kn41TZx4E9of2RaxZ0vFaTanPzmIzcY+oVn6xI44dbn7SDUZkZMokTP8atxk8M2ovLfpLd/I8EeuP8Hj2jnlUAWxkSRFUlVmzd0zk/9+goRGkiRJcvfYW/5ED8A82wnFtq3lTVZ0BpQRoGLN8bEZQR1ablVlB8DMjH+ruTZMewIghO5IChhjUsSYP7+VDgp7/n7TEN67/P6rlRdtzogzuhkx/Zsh0++MGXTWb3CTYe39dxCOxmq9QzRqBFEPSfQgj+klIxvhOOsMq6qnodqW3zsv8RMadRSFxjacSKDXxEeXtEgPm4KcgiA0/WbAbFwEkaIIRCRCEvGxJZdLjyxdqLwIRReJ67rY5GwwNOogKohIhzpQj7G6TX4x6VMzFaE3sSMehEJsNoSIYw4SppZQEO8yizoiDm+aUH3hDtMTKKuSQhBRABJvqxARL+atCIedPiIQeXPRVmyfO+hFJomLOWIEkfeZbiKIkFOCEDknRJqRqu1yBTsEEiF+nCNGOggSEo+0EEJE5CYiYnXBtsPwomkhCJGIkIY26w0SYmoGEZEj37C5FRGHSGFVXf7Hc//ja45AREqn08JDInzr5vUk2gi/OAhe7CMcN2/W7OpqHCmxZoVO+ANKE+3UkG/ZTG4x0Q3OxTyAY2rf68XGTYR6KyOYFGWPHRLUT3QSRDM65iKTg+bPW5bnX8cnEdf42pb9MN9vKopjGEGMheXrBP6AiEjbtBGInEfWnr/GI5O//8haarPznh8gKgohC8IWsijiApH3mj9EHESk72KOiOhr1/0+tftiQ8dOY3NkT/o1CgBNrNNSLWSvi1mCuA/dlE0RIUY5IpJAgw86PJ9y57wFr/uzgrq7AQCmqh6DSSKanfUZUhBJ+UMECYk2GoPjxdFIzS1jNrxcHEN79IwUAYArR816THKZ6Ad7YzFSFFIogYh5Miur6uu1hOJEI9Dw9O3UACWBNgWUIY9ZyP7N4keOHTsSo4uRsJEg5toMXVfaSCF0v6e/zdGFnG4nBeCK7JoqrjgGABzV1GxT1W3iscVksjBARIzUVogpP/lzBKDtII21xYCTetTHpwjuIFMadKOdORaQWOh1GslNUgiB11l+54rYT3RVfYVYUHG/AgBBuRWqQgCG0s5PfWnntAEAFUHUemcdAgA4mfwXzRIVFPGTdSbWAAAAIj809msuD4CruscNJ1Dk+eOhFwNAddDdWEkIGquqlKSuu3KyfyvuKQMAALU+pmtQ6uLCMYGgrmLIVFZSBACnuhiP00mCbaFB5zS2aM7e8qDDqbvcEII2qgIxdgPpDjCuBH4QZQBJ9Z23jgOdiBZHnVmp2PbxuYTgVQ9+SgLGr61Bwm+OAgCzFmqKNvTAn/+RYO1o5IxGnRsI6c88hgEAlBZWsq7SIHirGtlY5HNCUldf/lBUBLnTWmio1Gpxl8N7kBbwlviY0UPiBoXFlBHQRFT1DtW6KEiT6Fc9atSMLiEBY4kFvLXH0IyVzZ4JqOAMqTN7150JTWFOpwooDHqVptOSF3WphcpqWBYACnsOxHMjJ18OSUnRCQKKK00jfcfnzyTnyoryir25D2nTUnFnSMp7OkBAcbCsjhmh+9BJdUE7evKgtscsAPVD7U4IVj+4JEUAUBhlY4OLIJq31ONL+Rd7zbppcNN1/8TggQ/f/D1vn2BirJVE69MlAJTkZM1lQXbupdrx47exbnHyd+7zgBCydtKGHACADixMiVi/o//AZA1Fj/qTO4LK22t7lr0lF4SgQbdayKJXVfUEwJTHYC9J0tLvmotG1K3mof7J4+5J/X0IVg7v6R8KoiDuxlIHzbHPHz/uzlH/wAAu7RH1amJFZewKWLLvCIJKFWsmSS1xJm5oF2UbAVS/fltNR81oYgBS5DGVIhhsk517QrOoeHFjpf2JWVpPtVg73kC6gfeC+nsnITD+9IVxXD2f1pJ+MrCpQCvRhNDOFO/GIIlXh0JCMJ62n/Tp9eo1zZUpVM0AaL5uOgTbe/vxfjU9PbrkxFF7yMloV0KYV/f8KSfU63LpqbfYmrsnXHDgAx8nfWcMR1RRwD2gir9O2GD1zFW6bS+m2QCabwPnwwYrpZU6YPpMctH48OHE4fDBI853mTFWjs4Yn/mBEKvhezpG3mtnEowlTHOahQ/+PeKYNg6euZDeo7JnPr8b4ftPwjYnnet0shiTorDVgsSf6YXvsePONU+5fI4g/I0+P5/SviDO/PlMpraaXw0fVJ9Pt2U3Kitu63fynWb3ivaXgp7wAZT6xygt8h/6Rj15y4A6JIdk77DnwpUZzAwSQw4vHjp6RWbEGTRzTmZVDq7/Y446ynuwsnIsQw7ArnJGNstmv2kk/vN3Jgs46VVmdNlniqriPhN53OP6BLe7gnw+gR89L4t7XJ/nm2LrzIrHjKGhpbhHFve4/gWf/6ipV1fmmVpuIIsHX/827tD26o3VTHEBMp2f8qq5aEGOXGDeFay4clZl874z1T3sStn8KJH1I7uwkEkhfw4vmnt/cHERN5GHu4/YkokdlbN+efz1lZZD8/kOXZz+zS93pvIHh8mw3w85lILlb85lNm0O+ok9v2XveRlUwcRvDubNzRueF8a9fK/LoInr7vjCnNd0mtcvfX7+GeeTkoFnN3XkpjnLtPW3FQcgR59yF1NZ27ZZUSAL5plcPZZtZpg7kIUrx6e+YGV27jDqd7+ygC/AlY7DNk6l3kAeAMaUhxj1PSU+Y9m0N5d94QDI1efT7SjaisIeeBZA",
+            },
+            blanco: {
+              src: "assets/c9c4897f5f52f5e7.webp",
+              thumb:
+                "data:image/webp;base64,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",
+            },
+            rubio: { src: "assets/60aa691835e7a1e3.webp", thumb: "assets/9523da938a5cc24c.webp" },
+            naranja: { src: "assets/94732831cd9d36f2.webp", thumb: "assets/60497e2dcf00262c.webp" },
+            rosa: { src: "assets/ed7e1a392637419c.webp", thumb: "assets/5baeb09a8b44c75c.webp" },
+            morado: { src: "assets/45b1c79b7e5fde00.webp", thumb: "assets/2a8c4408b256b723.webp" },
+            azul: { src: "assets/083a2bea56d82227.webp", thumb: "assets/d35a9a6de970cffb.webp" },
+            verde: { src: "assets/acc203b8cd50a43d.webp", thumb: "assets/7ee5eec63016b704.webp" },
+          },
+          offsetY: 0,
+        },
+        {
+          id: "estandar_pelo_coleta",
+          name: "Coleta",
+          imgs: {
+            negro: { src: "assets/99ea6868b5d604f8.webp", thumb: "assets/2a850ddf5e456fc3.webp" },
+            rosa: { src: "assets/fb067bb86fef7c23.webp", thumb: "assets/134f42cf671bbc70.webp" },
+            azul: { src: "assets/f1d5d461e5db8880.webp", thumb: "assets/54164f6d81f838fb.webp" },
+            rubio: { src: "assets/21643e2286273e0d.webp", thumb: "assets/6455e65baed3e8f4.webp" },
+            verde: { src: "assets/54824edcc7663e90.webp", thumb: "assets/9460984e1c12ebb3.webp" },
+            naranja: { src: "assets/9e29ddd5459cb590.webp", thumb: "assets/231a66b2b2be6fd6.webp" },
+            morado: { src: "assets/a1658fe35bff11b4.webp", thumb: "assets/5c9c6a5e8c2c1158.webp" },
+            blanco: { src: "assets/8f9d954ba9110199.webp", thumb: "assets/e95801db244d2a72.webp" },
+          },
+          offsetY: 0,
+        },
+        {
+          id: "estandar_pelo_ondas",
+          name: "Ondas",
+          imgs: {
+            blanco: { src: "assets/3c58c3884be0dcd1.webp", thumb: "assets/e488153068e0dd02.webp" },
+            negro: {
+              src: "assets/d0a21a0efe9211a4.webp",
+              thumb:
+                "data:image/webp;base64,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",
+            },
+            rosa: { src: "assets/1265bab1802bfd9b.webp", thumb: "assets/f0a709c6b711e885.webp" },
+            azul: { src: "assets/2e70a4caef866e4f.webp", thumb: "assets/9dc1be0e2d47c09e.webp" },
+            rubio: { src: "assets/0872595cfc73df91.webp", thumb: "assets/8b4c796cdc78c2f6.webp" },
+            verde: { src: "assets/d9a2ccee5ff01958.webp", thumb: "assets/c6aaae61646986df.webp" },
+            naranja: { src: "assets/bb892e4178cee23d.webp", thumb: "assets/5630f51e326cced2.webp" },
+            morado: { src: "assets/3b9653785c63dea5.webp", thumb: "assets/3a5fcdd08054754c.webp" },
+          },
+          offsetY: -58,
+        },
+        {
+          id: "estandar_pelo_corto",
+          name: "Corto",
+          imgs: {
+            morado: { src: "assets/7828b36019723895.webp", thumb: "assets/2932b6208825da27.webp" },
+            verde: { src: "assets/5e1b58edc6b48257.webp", thumb: "assets/a89c140efa0516ed.webp" },
+            naranja: { src: "assets/a7f674e3a0231688.webp", thumb: "assets/fb0bab35187e3a1c.webp" },
+            rubio: { src: "assets/0a1306dee5c09dcc.webp", thumb: "assets/5bdfa2b8761b5b19.webp" },
+            azul: { src: "assets/2a546824b7d98751.webp", thumb: "assets/ed804f2f4757040e.webp" },
+            rosa: { src: "assets/7d4ae7ceb6f021a5.webp", thumb: "assets/203e656dec805ca6.webp" },
+            negro: { src: "assets/1ab6b2eb21760c47.webp", thumb: "assets/83b5f0f06a3a89dc.webp" },
+            blanco: { src: "assets/6606b8a67771bbdf.webp", thumb: "assets/3cfe7c497d4b1c43.webp" },
+          },
+          offsetY: 0,
+        },
+      ],
+      makeup: [
+        {
+          id: "estandar_maquillaje_franja_roja",
+          name: "Franja roja",
+          src: "assets/1b511bf88ab16ae1.webp",
+          thumb:
+            "data:image/webp;base64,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",
+        },
+        {
+          id: "estandar_maquillaje_rayas",
+          name: "Rayas",
+          src: "assets/a4142858f48f9b7f.webp",
+          thumb:
+            "data:image/webp;base64,UklGRvoEAABXRUJQVlA4TO4EAAAvV8ADEE2QSdvQu/WvePMQ0f8MaLVfAAThv1uE0raNoKJTYPcfsvg+EP2fAICpLAL4KC2io+1/IslRlVRVTQtmZmbGdG/gmCmkuzDDBRwxMzMzM8NQVatKMnvoAL9Ipg6NGaUMyirpA5hCDFnGMuZ7gDmAqcyco7K5QG1g5gPM5hPJkSTJkZyo7Fr6h3vCSQcm4e/QoOIbnGNmtrsq5biRJEmSuUdm11z/f96MNLvSYuWujvQQEBT5P9oEEAjdcefnf1e3zaL3Xfbl9zNrOyO2BCz46T+Wx0LwiO0gUCcd+nTv6YiBRFgNYkDUkBkOSCjExXar9d/9vVjh4x8toAMMBTMBPXAqQCcLUPgghXJBAFB4QEcwA/bStv/uNwAWwBZvv2dL7CU5Z5aAB7JMhBnmkcWEdhqgfRBMALeKmKExQy4zrGNShj4JHJ/YAhxzj86aZIHO6A8bJ9WYOC81IKM4C4YwiMM7oQ5o5I/dLsbtRrTBeTR3x7a3y1wA2Oztzxxs+GH4WHnuUy9CA8wljkg5kWCQIEOmEpdISOmKTDmPErtUfGRBRHjdqJ/MTiP2vrVxwJI5Okv+Rf0MHQ7pWGWnfZSBuyyYF+MRLEe5BDxK0E1gFNAYzigp04UnZh2igBCcBb5pBw3TjyIC3KU14qlziQhTyIs0ezkWMndFpsJHqbsQHyp7Kx0PDIx6enbQWa1Am+FgMnAq2BDsDp7Syjylf24DWqmfTQlMCRYB/wP+gl6LUq9yVo2nvC5xQDMLxTScgjGiYWIBFNBhTosmMwQBznINN54SEQm34RcbE6x+xgRupwDbWXbv+Xi0OIO1LUhMC6ott50PzlxWF1pLVDQLTeM6OGi3tVcbDC/lSJWyxyQAoIlR0zJaFHUdHuCBoNCgQ/yy/xv/+8CUaYzlLcgRJJBESQcdH+/EQI5FVFNeLx7H+C4Hg21DQrZH0enVnxflrCdyb67k22l11HgZOa6K9yhDJEWtQ2BEcEBTajRbJ2jI3rZ9wSq//Sbvv6bx8PPSGSJE2kyREHmCMYKzZA5Nq9BF0AoCSC/MIXTkvqwuNEUsMoLForkjmjioy3kgXtK2h+08CwS9Zm4BoBeT5w0hLx0a/EAFJLqUlgVetO9gXdKAm1xPk2c5DZzgFoN3KDg9BGWbUpTIHew7hwWElhulcoAP0JI01frG9O5mjp9jYNG1FohhCdDMsjTtALeh0I1mA9/+TE6X0uMlHweI2lo6Bp0oxOPuUIM0zgWDL6YZH/J5WkQeb0eBtypaPKQOptZtOM3T0pQ6klgsuqEF4B1cwvpWdJxcD7yaCXmX9HinzztjRLZlANegs7Fp2HbDYZscOnG3dh1lMEQifBw5BHxBBrIgzHFJiDxnEQFQno5wQM8vGTetJGgisQR0V4tK5oURf0hLRf859fLkA6e1hcvabRODs06RnQn61gcnbiIn8n7PUQVMcnv7kJwu3ATdCIAenU8CxgE35jf+fijAoxbd2I4BTwSubfyNEjBHgUfOAQO2fXIUYxGGvyF6xN1VxtgZ3470s43jKOIo5md3tZvPazHtsjrlpJATwEkrysbdFt3d4hJbkrd+XCyAcVJQ3m7SwivwK5flIg/RIVLqwBVElIIgiS0wUkkQBmtoi5473edWOd4BgEU0MmkhCi21iQUI4bfPQfqQsVj0ghYAAA==",
+        },
+        {
+          id: "estandar_maquillaje_puntos",
+          name: "Puntos",
+          src: "data:image/webp;base64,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5z//+c9//vOf//znP//5z3/+85///Oc///nPf/7zn//85z//+c9//vOf//znP//5z3/+85///Oc///nPf/7zn//85z//+c9//vOf//znP//5z3/+85///Oc///nPf/7zn//85z//+c9//vOf//wfpaWmtQB/3vqf//znP//5z3/+85///Oc///nPf/7zn//85z//+c9//vOf//znP//5z3/+85///Oc///nPf/7zn//85z//+c9//vOf//znP//5z3/+85///Oc///nPf/7zn//85z//+c9//vOf//znP//5z3/+85///Oc///nPf/7zn//85z//+c9//vOf//znP//5z3/+85///Oc///nPf/7zn//85z//+c9//vOf//znP//5z3/+85///Oc///nPf/7zn//85z//+c9//vOf//znP//5z3/+85///Oc///nPf/7zn//85z//+c9//vOf//znP//5z3/+85///Oc///nPf/7zn//85z//+c9//vOf//znP//5z3/+85///Oc///nPf/7zn//85z//+c9//vOf//znP//5z3/+85///Oc///nPf/7zn//85z//+c9//vOf//znP//5z3/+85///Oc///nPf/7zn//85z//+c9//vOf//znP//5z3/+85///Oc///nPf/7zn//85z//+c9//vOf//znP//5z3/+85///Oc///nPf/7zn//85z//+c9//vOf//znP//5z3/+85///Oc///nPf/7zn//85z//+T+VAA==",
+          thumb:
+            "data:image/webp;base64,UklGRoYAAABXRUJQVlA4THkAAAAvOsAYEFegKJKk5nI+BwjBvyT++FAaSQrzBAdd5P5bQ2KUBgCakKHrG/z/E9EmigGggWLItmci87sVFgDAGf+v/8QuBXhxxCDGRgU55PvU3TAURZIT5X5HQqREFjKQgNgb/lRE/yegwdM20E2no+e7sne67Krc+d0GAA==",
+        },
+      ],
+      supports: { rostros: true, cabello: true, maquillaje_slots: 3 },
+    },
+    {
+      id: "delgado",
+      name: "Delgado",
+      src: "assets/92b291dd1372b77e.webp",
+      thumb: "assets/772982c4616ad890.webp",
+      faces: [],
+      hair: [],
+      makeup: [],
+      supports: { rostros: false, cabello: false, maquillaje_slots: 0 },
+    },
+  ],
+  COLS = [
+    ["negro", "Negro", "#292629"],
+    ["blanco", "Blanco", "#b8b8b8"],
+    ["rubio", "Rubio", "#b18a42"],
+    ["naranja", "Naranja", "#bd5935"],
+    ["rosa", "Rosa", "#c46b83"],
+    ["morado", "Morado", "#8757a8"],
+    ["azul", "Azul", "#477bc5"],
+    ["verde", "Verde", "#5c9b58"],
+  ];
+const $ = (id) => document.getElementById(id),
+  ctx = $("preview").getContext("2d");
+ctx.imageSmoothingEnabled = false;
+const imgs = new Map();
+function image(src) {
+  if (!imgs.has(src)) {
+    const im = new Image();
+    im.onload = () => draw();
+    im.src = src;
+    imgs.set(src, im);
+  }
+  return imgs.get(src);
+}
+const RACES = [
+  {
+    id: "humano",
+    n: "Humano",
+    m: {},
+    x: "",
+    pa: "Ingenio",
+    pd: "Mejora adicional aleatoria al subir de nivel.",
+    ok: false,
+    why: "Todavía no hay niveles.",
+    rel: "Odia: Orco (−40), Demonio (−60), Esqueleto (−50). Le cae bien: Elfo (+20). Entra fácil a pueblos humanos.",
+  },
+  {
+    id: "orco",
+    n: "Orco",
+    m: { atk: 2 },
+    x: "−1 velocidad",
+    pa: "Brutalidad",
+    pd: "+1 de daño con cada ataque.",
+    ok: true,
+    rel: "Odia: Humano (−50), Elfo (−50). Le cae bien: Enano (+20), Gigante (+20). Un orco bueno gana Respeto doble.",
+  },
+  {
+    id: "esqueleto",
+    n: "Esqueleto",
+    m: { def: 2 },
+    x: "−1 velocidad",
+    pa: "Pila de huesos",
+    pd: "Al quedarse sin PS no muere: queda como pila de huesos (3 PS, +50% de defensa). A los 5 turnos sin recibir daño, o si lo curan más de 7, se reconstituye con la mitad de su vida. Si destruyen la pila, muere para siempre. No necesita comida.",
+    ok: true,
+    rel: "Odia: Exorcista (−90). Le cae bien: Necromante (+50), Demonio (+20).",
+  },
+  {
+    id: "elfo",
+    n: "Elfo",
+    m: {},
+    x: "+1 velocidad, +2 técnica",
+    pa: "Ojo certero",
+    pd: "+10 de precisión: falla 10 puntos menos cuando ataca fuera de su distancia ideal.",
+    ok: true,
+    rel: "Odia: Enano (−50), Orco (−50), Demonio (−60), Goblin (−30). Le cae bien: Elemental (+20).",
+  },
+  {
+    id: "goblin",
+    n: "Goblin",
+    m: { def: -1 },
+    x: "+2 velocidad",
+    pa: "Oportunismo",
+    pd: "+2 de daño contra enemigos con menos de la mitad de PV.",
+    ok: true,
+    rel: "Todos lo desprecian (−20 base). Nadie lo toma en serio, por eso es el mejor espía. Como líder necesita Respeto muy alto.",
+  },
+  {
+    id: "elemental",
+    n: "Elemental",
+    m: { atk: 1, def: 1 },
+    x: "",
+    pa: "Cuerpo elemental",
+    pd: "Recibe 1 punto menos de daño.",
+    ok: true,
+    pb: "Efecto del elemento (fuego, hielo o rayo)",
+    pbwhy: "Falta el sistema de elementos.",
+    rel: null,
+  },
+  {
+    id: "pez",
+    n: "Gente Pez",
+    m: { def: 1 },
+    x: "+1 velocidad",
+    pa: "Paso fluido",
+    pd: "+1 de movimiento.",
+    ok: true,
+    rel: "Querido en pueblos costeros (+40). Mirado raro en pueblos de montaña (−20).",
+  },
+  {
+    id: "enano",
+    n: "Enano",
+    m: { hp: 2, def: 2 },
+    x: "−1 velocidad",
+    pa: "Forja",
+    pd: "Habilidad secundaria: gasta su habilidad por 2 turnos y mejora el arma de un aliado a su lado (hasta legendaria). Solo dura ese combate; un objeto por aliado.",
+    ok: true,
+    rel: "Odia: Elfo (−50), Demonio (−40). Le cae bien: Orco (+20), Petravaranus (+20).",
+  },
+  {
+    id: "demonio",
+    n: "Demonio / Oscuro",
+    m: { atk: 1 },
+    x: "",
+    pa: "Robo de vida",
+    pd: "Recupera el 20% del daño que causa.",
+    ok: true,
+    rel: "Odiado por: Humanos (−60), Elfos (−60), Enanos (−40). Aliado: Necromante (+40).",
+  },
+  {
+    id: "petra",
+    n: "Petravaranus",
+    m: { hp: 2, def: 1 },
+    x: "",
+    pa: "Piel Petra",
+    pd: "Cambia de elemento al usar una Petra. Sin Petra es neutro (blanco, sin elemento, prejuicio 0 con todos).",
+    ok: false,
+    why: "Todavía no existen las Petras.",
+    rel: "Con Petra de Fuego, Hielo o Rayo lo tratan como el Elemental de ese elemento.",
+  },
+];
+const ELEMS = [
+  { id: "fuego", n: "Fuego", rel: "Odia: Elemental de Hielo (−30)." },
+  { id: "hielo", n: "Hielo", rel: "Odia: Elemental de Fuego (−30)." },
+  {
+    id: "rayo",
+    n: "Rayo",
+    rel: "Neutral con todos, pero todos le tienen un poco de miedo. Es el elemental más fácil para ser líder.",
+  },
+];
+const CLASSES = [
+  {
+    id: "ninguna",
+    n: "Sin clase",
+    m: {},
+    sk: "Super Ataque",
+    w: [],
+    pd: 'Todavía no tiene clase: ataca con "Super Ataque" y un arma corta básica. Cuando existan los trajes por clase podrás cambiarla.',
+    pend: "",
+  },
+  {
+    id: "espadachina",
+    n: "Espadachina",
+    m: { hp: 2, def: 1 },
+    sk: "Cross Slash",
+    w: [
+      { n: "Espada y escudo", k: "corta", a: 0, m: -1, d: 2, p: -0.05 },
+      { n: "Espada", k: "corta", a: 1, m: 1, d: 0, p: 0.1 },
+      { n: "Dos espadas", k: "corta", a: 3, m: 0, d: -1, p: -0.1 },
+    ],
+    pd: "Equilibrada: técnica y defensa. Tres formas de pelear que se cambian en el Inventario: espada y escudo (aguanta más, más lenta), espada sola (ágil y precisa) o dos espadas (más daño, menos defensa).",
+    pend: "Desviar ataques, deflectar flechas, arrojar el escudo y las armaduras ligeras y medias.",
+  },
+  {
+    id: "guerrera",
+    n: "Guerrera",
+    m: { atk: 2, hp: 2 },
+    sk: "Brutal Cleave",
+    w: [
+      { n: "Mandoble", k: "media", a: 2, m: 0, d: -1, p: 0.1 },
+      { n: "Hacha de batalla", k: "corta", a: 3, m: -1, d: 1, p: -0.1 },
+      { n: "Tomahawk", k: "larga", a: -1, m: 1, d: 0, p: 0 },
+    ],
+    pd: "Fuerza bruta a dos manos: pega más que la Espadachina. Mandoble (más precisa, menos defensa), hacha (más daño, menos precisa) y tomahawk (arrojadizo, ataca de lejos).",
+    pend: "Armaduras ligeras, medias y pesadas.",
+  },
+  {
+    id: "tanque",
+    n: "Tanque",
+    m: { hp: 6, def: 3, atk: -1, mov: -1 },
+    sk: "Iron Smash",
+    w: [
+      { n: "Martillo de guerra", k: "corta", a: 1, m: -1, d: 1, p: 0 },
+      { n: "Lanza de asedio", k: "media", a: 1, m: 0, d: 0, p: 0.05 },
+      { n: "Escudo de torre", k: "corta", a: -1, m: -1, d: 3, p: 0 },
+    ],
+    pd: "Lento y pesado, aguanta todo el daño físico. Segunda habilidad: Provocar (durante 2 turnos los enemigos lo atacan primero).",
+    pend: "Cubrir a aliados, debilidad a la magia y armaduras pesadas.",
+  },
+  {
+    id: "exorcista",
+    n: "Exorcista",
+    m: { atk: 1 },
+    sk: "Sacred Verdict",
+    w: [
+      { n: "Maza bendita", k: "corta", a: 1, m: 0, d: 0, p: 0 },
+      { n: "Agua bendita", k: "larga", a: 0, m: 1, d: 0, p: 0 },
+    ],
+    pd: "Caza demonios y no-muertos: +3 de daño contra esqueletos, demonios y vampiros. Maza bendita (corta) y agua bendita (arrojadiza).",
+    pend: "Curar la maldición del vampirismo (llegará con el campamento) y armaduras ligeras.",
+  },
+  {
+    id: "ladron",
+    n: "Ladrona",
+    m: { atk: -1 },
+    sk: "Shadow Flurry",
+    w: [
+      { n: "Dagas", k: "corta", a: 0, m: 1, d: 0, p: 0.08 },
+      { n: "Cuchillos arrojadizos", k: "larga", a: -1, m: 0, d: 0, p: 0 },
+    ],
+    pd: "Ágil y escurridiza: más velocidad y técnica, menos fuerza. Segunda habilidad: Robar (oro u objetos al enemigo de al lado). Saquea los cofres con botín seguro, su primera compra en la tienda es gratis y convence mejor al hablar.",
+    pend: "Promociones: Asesina (por la espalda) y Pícara (más robo y esquiva). Armaduras ligeras.",
+  },
+  {
+    id: "bardo",
+    n: "Bardo",
+    m: { hp: -3, def: -1 },
+    sk: "Encore",
+    w: [{ n: "Laúd", k: "magia", a: 0, m: 0, d: 0, p: 0, r: 0 }],
+    pd: "No combate: toca música que mejora a una aliada cercana y concede turnos extra. Muy persuasiva al hablar.",
+    pend: "Promociones: Trovador (control) y Jester (daga mortal). Armaduras ligeras.",
+  },
+  {
+    id: "mago",
+    n: "Mago elemental",
+    m: { hp: -4, def: -1, atk: 1 },
+    sk: "Elemental Burst",
+    w: [{ n: "Tomo del elemento elegido", k: "magia", a: -1, m: 0, d: 0, p: 0, r: 0 }],
+    pd: "Lanza hechizos de fuego, hielo o rayo con un tomo (10 usos; al llegar a 0 el tomo desaparece). Empieza con un tomo del elemento que elijas; los otros se compran o se encuentran. Solo puede cambiar de tomo fuera del combate. Resonancia elemental: +2 de daño contra enemigos débiles a su elemento.",
+    pend: "Ciclo: Fuego > Hielo > Rayo > Fuego (+30 % de daño con ventaja, −30 % con desventaja). Sin tomo no puede hacer nada. Armaduras ligeras.",
+  },
+  {
+    id: "caballeria",
+    n: "Caballería",
+    m: { hp: 1, mov: 2 },
+    sk: "Lance Rush",
+    w: [
+      { n: "Espada y escudo", k: "corta", a: 0, m: -1, d: 2, p: -0.05 },
+      { n: "Lanza", k: "media", a: 2, m: 0, d: 0, p: 0 },
+      { n: "Jabalina", k: "larga", a: -1, m: 1, d: 0, p: 0 },
+    ],
+    pd: "Rápida y a caballo (no baja del caballo en combate). Carga: si se mueve 3 o más casillas antes de atacar, ese ataque pega +2 y +1 más por cada casilla extra. Transportar: lleva a una aliada contigo al moverse. Armas: espada y escudo, lanza y jabalina.",
+    pend: "Armadura media (la pesada llegará con la promoción). El caballo todavía no aparece en el sprite.",
+  },
+  {
+    id: "domadora",
+    n: "Domadora",
+    m: { hp: -2 },
+    sk: "Beast Rush",
+    w: [{ n: "Vínculo", k: "corta", a: 0, m: 0, d: 0, p: 0, r: 0 }],
+    pd: "Binomio: ella y su bestia son una sola unidad con dos cuerpos y vida compartida. La bestia aporta ataque, defensa, movimiento, rango y efecto (Lobo: sangrado, Minotauro: embiste y aturde, Slime: escudo). Empieza con un Lobo; las otras se doman con prisioneras. Cambia de bestia gratis en el campamento y en combate con una acción (1 por ronda). Si la bestia cae, queda débil (−30 % ATQ). No usa armas ni magia.",
+    pend: "Cada bestia tiene 3 etapas y evoluciona por nivel, vínculo y jefe vencido (no se puede volver atrás). Más líneas de bestias cuando haya sprites.",
+  },
+  {
+    id: "striker",
+    n: "Striker",
+    m: { atk: 2, hp: -2 },
+    sk: "Fury Combo",
+    w: [
+      { n: "Guantes de combate", k: "corta", a: 0, m: 0, d: 0, p: 0.05 },
+      { n: "Botas de combate", k: "corta", a: -1, m: 1, d: 0, p: 0 },
+    ],
+    pd: "Pelea con puños y patadas: su ataque es un combo de golpes y una patada final. Frágil pero rápida de mano.",
+    pend: "Armaduras ligeras.",
+  },
+  {
+    id: "curandera",
+    n: "Curandera",
+    m: { hp: -2, atk: -1 },
+    sk: "Divine Heal",
+    w: [
+      { n: "Báculo de luz", k: "magia", a: 0, m: 0, d: 0, p: 0, r: 1 },
+      { n: "Amuleto sagrado", k: "magia", a: 2, m: 0, d: 0, p: 0, r: 0 },
+    ],
+    pd: "No ataca, solo cura. Según el equipo: báculo (cura a 2 casillas) o amuleto (cura más, pero a 1 casilla). Cada mejora del arma aumenta la curación.",
+    pend: "Manos cálidas (quitar efectos alterados), revivir aliados y armaduras ligeras.",
+  },
+];
+const BASE = { hp: 28, atk: 9, def: 2, mov: 3, rng: 1 };
+const finalStats = () => {
+  const r = RACES.find((x) => x.id === state.race) || RACES[0],
+    s = Object.assign({}, BASE);
+  for (const k in r.m) s[k] += r.m[k];
+  const cc = CLASSES.find((x) => x.id === state.cls);
+  if (cc) for (const k in cc.m) s[k] += cc.m[k];
+  s.mov = Math.max(1, s.mov);
+  return s;
+};
+const blank = (b) => ({
+  face: b.faces[0]?.id || null,
+  style: b.hair[0]?.id || "ninguno",
+  color: "negro",
+  makeup: [null, null, null],
+});
+function valid(b, s) {
+  let d = blank(b);
+  if (!s) return d;
+  if (b.faces.some((x) => x.id === s.face)) d.face = s.face;
+  if (s.style === "ninguno" || b.hair.some((x) => x.id === s.style)) d.style = s.style;
+  if (Array.isArray(s.makeup))
+    d.makeup = [0, 1, 2].map((i) =>
+      b.makeup.some((x) => x.id === s.makeup[i]) ? s.makeup[i] : null,
+    );
+  let h = b.hair.find((x) => x.id === d.style);
+  if (h) {
+    d.color = h.imgs[s.color] ? s.color : h.imgs.negro ? "negro" : Object.keys(h.imgs)[0];
+  }
+  return d;
+}
+let state = { body: "estandar", sel: {} },
+  saved = null,
+  tab = "cuerpo",
+  slot = 0;
+try {
+  let old = JSON.parse(localStorage.getItem("pj_apariencia_manifest_v1") || "null");
+  if (old && old.sel) state = old;
+} catch (e) {}
+BODIES.forEach((b) => (state.sel[b.id] = valid(b, state.sel[b.id])));
+if (!BODIES.some((b) => b.id === state.body)) state.body = "estandar";
+if (!RACES.some((r) => r.id === state.race)) state.race = "humano";
+if (!ELEMS.some((e) => e.id === state.element)) state.element = "fuego";
+if (!CLASSES.some((x) => x.id === state.cls)) state.cls = "ninguna";
+if (!["bueno", "amable", "neutral", "timido", "agresivo", "malo", "cruel"].includes(state.pers))
+  state.pers = "neutral";
+if (!["fuego", "hielo", "rayo"].includes(state.aff)) state.aff = "fuego";
+saved = JSON.parse(JSON.stringify(state));
+const body = () => BODIES.find((b) => b.id === state.body),
+  sel = () => state.sel[state.body],
+  hair = () => body().hair.find((h) => h.id === sel().style),
+  part = (arr, id) => arr.find((x) => x.id === id);
+function makeItem(id, name, thumb, fn, extra = "") {
+  let b = document.createElement("button");
+  b.className = "item " + extra;
+  b.dataset.id = id;
+  b.title = name;
+  b.setAttribute("aria-label", name);
+  if (thumb) {
+    let im = document.createElement("img");
+    im.src = thumb;
+    im.alt = "";
+    b.append(im);
+  } else b.textContent = name;
+  b.onclick = fn;
+  return b;
+}
+function setTab(t) {
+  tab = t;
+  render();
+}
+document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => setTab(b.dataset.tab)));
+function build() {
+  let b = body();
+  $("gBody").replaceChildren();
+  BODIES.forEach((x) =>
+    $("gBody").append(
+      makeItem(x.id, x.name, x.thumb, () => {
+        state.body = x.id;
+        tab = "cuerpo";
+        render();
+      }),
+    ),
+  );
+  $("gFace").replaceChildren();
+  b.faces.forEach((f) =>
+    $("gFace").append(
+      makeItem(f.id, f.name, f.thumb, () => {
+        sel().face = f.id;
+        render();
+      }),
+    ),
+  );
+  $("gStyle").replaceChildren();
+  $("gStyle").append(
+    makeItem(
+      "ninguno",
+      "Sin cabello",
+      null,
+      () => {
+        sel().style = "ninguno";
+        render();
+      },
+      "none",
+    ),
+  );
+  b.hair.forEach((h) => {
+    let c = h.imgs[sel().color] ? sel().color : Object.keys(h.imgs)[0];
+    $("gStyle").append(
+      makeItem(h.id, h.name, h.imgs[c].thumb, () => {
+        sel().style = h.id;
+        if (!h.imgs[sel().color]) sel().color = h.imgs.negro ? "negro" : Object.keys(h.imgs)[0];
+        render();
+      }),
+    );
+  });
+  $("gCol").replaceChildren();
+  COLS.forEach(([id, n, c]) => {
+    let bt = makeItem(
+      id,
+      n,
+      null,
+      () => {
+        if (hair()?.imgs[id]) {
+          sel().color = id;
+          render();
+        }
+      },
+      "swatch",
+    );
+    bt.style.setProperty("--sw", c);
+    bt.disabled = !!hair() && !hair().imgs[id];
+    $("gCol").append(bt);
+  });
+  $("slots").replaceChildren();
+  [0, 1, 2].forEach((i) => {
+    let bt = document.createElement("button");
+    bt.className = "slot";
+    bt.textContent = "Ranura " + (i + 1);
+    bt.setAttribute("aria-pressed", i === slot);
+    bt.onclick = () => {
+      slot = i;
+      render();
+    };
+    $("slots").append(bt);
+  });
+  $("gMk").replaceChildren();
+  let none = document.createElement("button");
+  none.className = "opt";
+  none.textContent = "Ninguno";
+  none.dataset.id = "";
+  none.onclick = () => {
+    sel().makeup[slot] = null;
+    render();
+  };
+  $("gMk").append(none);
+  b.makeup.forEach((m) => {
+    let bt = document.createElement("button");
+    bt.className = "opt";
+    bt.textContent = m.name;
+    bt.dataset.id = m.id;
+    bt.onclick = () => {
+      sel().makeup[slot] = m.id;
+      render();
+    };
+    $("gMk").append(bt);
+  });
+}
+function draw() {
+  let b = body(),
+    s = sel();
+  ctx.clearRect(0, 0, 640, 992);
+  let layers = [];
+  layers.push({ src: b.src, y: 0 });
+  if (b.faces.length) {
+    let f = part(b.faces, s.face);
+    if (f) layers.push({ src: f.src, y: 0 });
+    s.makeup.forEach((id) => {
+      let m = part(b.makeup, id);
+      if (m) layers.push({ src: m.src, y: 0 });
+    });
+    let h = hair();
+    if (h) {
+      let a = h.imgs[s.color];
+      if (a) layers.push({ src: a.src, y: h.offsetY || 0 });
+    }
+  }
+  for (let l of layers) {
+    let im = image(l.src);
+    if (im.complete && im.naturalWidth)
+      ctx.drawImage(im, 0, l.y * 0.5, 640, im.naturalHeight * 0.5);
+  }
+}
+function buildRace() {
+  const rg = $("gRace");
+  rg.replaceChildren();
+  RACES.forEach((r) => {
+    const b = document.createElement("button");
+    b.className = "rc";
+    b.setAttribute("aria-pressed", r.id === state.race);
+    b.textContent = r.n;
+    const sm = document.createElement("small");
+    sm.textContent = r.pa;
+    b.append(sm);
+    b.onclick = () => {
+      state.race = r.id;
+      render();
+    };
+    rg.append(b);
+  });
+  const r = RACES.find((x) => x.id === state.race),
+    el = ELEMS.find((e) => e.id === state.element);
+  $("elemBox").hidden = r.id !== "elemental" && state.cls !== "mago";
+  const eg = $("gElem");
+  eg.replaceChildren();
+  ELEMS.forEach((e) => {
+    const b = document.createElement("button");
+    b.className = "rc";
+    b.setAttribute("aria-pressed", e.id === state.element);
+    b.textContent = e.n;
+    b.onclick = () => {
+      state.element = e.id;
+      render();
+    };
+    eg.append(b);
+  });
+  {
+    const PN = {
+      bueno: "Bondadosa · suaviza prejuicios",
+      amable: "Amable",
+      neutral: "Reservada",
+      timido: "Tímida · +1 DEF",
+      agresivo: "Agresiva · +1 ATQ",
+      malo: "Maliciosa",
+      cruel: "Cruel",
+    };
+    const pg = $("gPers");
+    pg.replaceChildren();
+    Object.keys(PN).forEach((k) => {
+      const b = document.createElement("button");
+      b.className = "rc";
+      b.setAttribute("aria-pressed", k === state.pers);
+      b.textContent = PN[k];
+      b.onclick = () => {
+        state.pers = k;
+        render();
+      };
+      pg.append(b);
+    });
+    const bound = r.id === "elemental" || state.cls === "mago";
+    $("affBox").hidden = bound;
+    const ag = $("gAff");
+    ag.replaceChildren();
+    [
+      ["fuego", "Fuego"],
+      ["hielo", "Hielo"],
+      ["rayo", "Rayo"],
+    ].forEach(([k, n]) => {
+      const b = document.createElement("button");
+      b.className = "rc";
+      b.setAttribute("aria-pressed", k === state.aff);
+      b.textContent = n;
+      b.onclick = () => {
+        state.aff = k;
+        render();
+      };
+      ag.append(b);
+    });
+  }
+  const lab = { hp: "PV", atk: "ataque", def: "defensa", mov: "movimiento" },
+    ms =
+      Object.entries(r.m)
+        .map(([k, v]) => (v > 0 ? "+" : "") + v + " " + lab[k])
+        .join(", ") || "sin cambios";
+  const fs = finalStats();
+  const H = [];
+  H.push("<p><b>" + r.n + (r.id === "elemental" ? " de " + el.n : "") + "</b></p>");
+  H.push(
+    "<p>Modificadores: " +
+      ms +
+      "." +
+      (r.x ? ' <span class="pend">Aún sin efecto: ' + r.x + ".</span>" : "") +
+      "</p>",
+  );
+  H.push(
+    "<p>Stats finales: PV " +
+      fs.hp +
+      " · ataque " +
+      fs.atk +
+      " · defensa " +
+      fs.def +
+      " · movimiento " +
+      fs.mov +
+      ".</p>",
+  );
+  H.push(
+    "<p><b>" +
+      r.pa +
+      "</b>: " +
+      r.pd +
+      " " +
+      (r.ok
+        ? '<span class="okk">✔ Ya funciona en combate.</span>'
+        : '<span class="pend">⏳ Todavía no hace efecto: ' + r.why + "</span>") +
+      "</p>",
+  );
+  if (r.pb) H.push("<p><b>" + r.pb + '</b> <span class="pend">⏳ ' + r.pbwhy + "</span></p>");
+  H.push("<p>" + (r.id === "elemental" ? el.rel : r.rel) + "</p>");
+  $("raceInfo").innerHTML = H.join("");
+}
+function buildClase() {
+  const gg = $("gClase");
+  gg.replaceChildren();
+  CLASSES.forEach((k) => {
+    const b = document.createElement("button");
+    b.className = "rc";
+    b.setAttribute("aria-pressed", k.id === state.cls);
+    b.textContent = k.n;
+    const sm = document.createElement("small");
+    sm.textContent = k.sk;
+    b.append(sm);
+    b.onclick = () => {
+      state.cls = k.id;
+      render();
+    };
+    gg.append(b);
+  });
+  const k = CLASSES.find((x) => x.id === state.cls),
+    lab = { hp: "PV", atk: "ataque", def: "defensa", mov: "movimiento" },
+    ms =
+      Object.entries(k.m)
+        .map(([a, v]) => (v > 0 ? "+" : "") + v + " " + lab[a])
+        .join(", ") || "sin cambios",
+    fs = finalStats(),
+    KN = { corta: "corta", media: "media", larga: "larga" };
+  const wl = (w) => {
+    const p = [];
+    if (w.a) p.push("ATQ" + (w.a > 0 ? "+" : "") + w.a);
+    if (w.d) p.push("DEF" + (w.d > 0 ? "+" : "") + w.d);
+    if (w.m) p.push("MOV" + (w.m > 0 ? "+" : "") + w.m);
+    if (w.p) p.push("PRE" + (w.p > 0 ? "+" : "") + Math.round(w.p * 100) + "%");
+    return w.n + " (" + KN[w.k] + (p.length ? " · " + p.join(" ") : "") + ")";
+  };
+  const H = [
+    "<p><b>" + k.n + "</b></p>",
+    "<p>Modificadores: " + ms + ".</p>",
+    "<p>Stats finales (con tu raza): PV " +
+      fs.hp +
+      " · ataque " +
+      fs.atk +
+      " · defensa " +
+      fs.def +
+      " · movimiento " +
+      fs.mov +
+      ".</p>",
+    "<p><b>Habilidad:</b> " + k.sk + "</p>",
+    "<p>" + k.pd + "</p>",
+  ];
+  if (k.w.length) H.push("<p><b>Armas:</b> " + k.w.map(wl).join(" · ") + "</p>");
+  if (k.pend) H.push('<p><span class="pend">⏳ Todavía sin efecto: ' + k.pend + "</span></p>");
+  $("claseInfo").innerHTML = H.join("");
+}
+function render() {
+  let b = body(),
+    s = sel(),
+    locked = !b.supports.rostros;
+  if (locked && tab !== "cuerpo" && tab !== "raza" && tab !== "clase") tab = "cuerpo";
+  build();
+  buildRace();
+  buildClase();
+  draw();
+  document.querySelectorAll("nav button").forEach((bt) => {
+    bt.setAttribute("aria-current", bt.dataset.tab === tab ? "true" : "false");
+    bt.disabled =
+      locked &&
+      bt.dataset.tab !== "cuerpo" &&
+      bt.dataset.tab !== "raza" &&
+      bt.dataset.tab !== "clase";
+  });
+  ["cuerpo", "rostro", "cabello", "maquillaje", "raza", "clase"].forEach(
+    (t) => ($("p-" + t).hidden = tab !== t),
+  );
+  $("gBody")
+    .querySelectorAll("button")
+    .forEach((x) => x.setAttribute("aria-pressed", x.dataset.id === state.body ? "true" : "false"));
+  $("gFace")
+    .querySelectorAll("button")
+    .forEach((x) => x.setAttribute("aria-pressed", x.dataset.id === s.face ? "true" : "false"));
+  $("gStyle")
+    .querySelectorAll("button")
+    .forEach((x) => x.setAttribute("aria-pressed", x.dataset.id === s.style ? "true" : "false"));
+  $("gCol")
+    .querySelectorAll("button")
+    .forEach((x) => x.setAttribute("aria-pressed", x.dataset.id === s.color ? "true" : "false"));
+  $("gMk")
+    .querySelectorAll("button")
+    .forEach((x) =>
+      x.setAttribute(
+        "aria-pressed",
+        (x.dataset.id || null) === (s.makeup[slot] || null) ? "true" : "false",
+      ),
+    );
+  $("slots")
+    .querySelectorAll("button")
+    .forEach((x, i) => {
+      x.textContent = "Ranura " + (i + 1) + ": " + (part(b.makeup, s.makeup[i])?.name || "Vacía");
+      x.setAttribute("aria-pressed", i === slot ? "true" : "false");
+    });
+  $("note").textContent = locked
+    ? "Este cuerpo todavía no tiene rostros, peinados ni maquillaje propios."
+    : "Todas las piezas se alinean sobre el mismo lienzo original de 1280 × 1984. El peinado Ondas incluye su desplazamiento vertical de −58 px.";
+  $("status").textContent =
+    b.name +
+    " · " +
+    (part(b.faces, s.face)?.name || "Sin rostro") +
+    " · " +
+    (hair()?.name || "Sin cabello") +
+    " · " +
+    (JSON.stringify(state) !== JSON.stringify(saved) ? "Cambios sin confirmar" : "Listo");
+}
+function compose() {
+  let b = body(),
+    s = sel(),
+    c = document.createElement("canvas");
+  c.width = 1280;
+  c.height = 1984;
+  let x = c.getContext("2d");
+  x.imageSmoothingEnabled = false;
+  let layers = [{ src: b.src, y: 0 }];
+  if (b.faces.length) {
+    let f = part(b.faces, s.face);
+    if (f) layers.push({ src: f.src, y: 0 });
+    s.makeup.forEach((id) => {
+      let m = part(b.makeup, id);
+      if (m) layers.push({ src: m.src, y: 0 });
+    });
+    let h = hair();
+    if (h && h.imgs[s.color]) layers.push({ src: h.imgs[s.color].src, y: h.offsetY || 0 });
+  }
+  return Promise.all(
+    layers.map((l) => {
+      let im = image(l.src);
+      return im.decode().then(() => ({ im, y: l.y }));
+    }),
+  ).then((ls) => {
+    for (let l of ls) x.drawImage(l.im, 0, l.y);
+    let raw = x.getImageData(0, 0, c.width, c.height),
+      d = raw.data,
+      minX = c.width,
+      minY = c.height,
+      maxX = 0,
+      maxY = 0;
+    for (let y = 0; y < c.height; y += 2)
+      for (let xx = 0; xx < c.width; xx += 2)
+        if (d[(y * c.width + xx) * 4 + 3] > 8) {
+          if (xx < minX) minX = xx;
+          if (y < minY) minY = y;
+          if (xx > maxX) maxX = xx;
+          if (y > maxY) maxY = y;
+        }
+    let pad = 10;
+    minX = Math.max(0, minX - pad);
+    minY = Math.max(0, minY - pad);
+    maxX = Math.min(c.width, maxX + pad);
+    maxY = Math.min(c.height, maxY + pad);
+    let w = maxX - minX,
+      h = maxY - minY,
+      out = document.createElement("canvas");
+    out.width = 160;
+    out.height = Math.round((160 * h) / w);
+    let o = out.getContext("2d");
+    o.imageSmoothingEnabled = true;
+    o.drawImage(c, minX, minY, w, h, 0, 0, out.width, out.height);
+    return out.toDataURL("image/png");
+  });
+}
+$("ok").onclick = async () => {
+  let btn = $("ok");
+  btn.disabled = true;
+  $("status").textContent = "Preparando personaje…";
+  try {
+    let png = await compose(),
+      character = {
+        name: ($("charName").value || "Aventurera").trim().slice(0, 24) || "Aventurera",
+        body: state.body,
+        appearance: JSON.parse(JSON.stringify(sel())),
+        png,
+        cls: state.cls === "ninguna" ? null : state.cls,
+        race: state.race,
+        element: state.race === "elemental" || state.cls === "mago" ? state.element : null,
+        pers: state.pers,
+        aff: state.race === "elemental" || state.cls === "mago" ? state.element : state.aff,
+        stats: finalStats(),
+      };
+    localStorage.setItem("pj_apariencia_manifest_v1", JSON.stringify(state));
+    localStorage.setItem("custom_tactical_character", JSON.stringify(character));
+    saved = JSON.parse(JSON.stringify(state));
+    parent.postMessage({ type: "CUSTOM_CHARACTER_READY", character }, "*");
+    $("status").textContent = "Personaje confirmado y enviado al combate.";
+  } catch (e) {
+    $("status").textContent = "No se pudo crear el personaje: " + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+$("cancel").onclick = () => {
+  state = JSON.parse(JSON.stringify(saved));
+  render();
+};
+render();
