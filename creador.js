@@ -281,6 +281,144 @@ const RACES = [
     rel: "Con Petra de Fuego, Hielo o Rayo lo tratan como el Elemental de ese elemento.",
   },
 ];
+/* ---------------------------------------------------------------------------
+ * SUBRAZAS (v95). Cada raza con arte propio lista sus subrazas; al elegir la
+ * raza aparece un desplegable. La Humana no está acá: usa los cuerpos de BODIES
+ * (Estándar / Delgado) con rostros, peinados y maquillaje.
+ * Todos los cuerpos van en el mismo lienzo de 1280×1984 (pies en y=1945).
+ *   src   cuerpo completo (ya trae la cara: por eso no hay rostros ni maquillaje)
+ *   dx    corrimiento horizontal del cuerpo (las Petravaranus vienen corridas por la cola)
+ *   hair  peinados propios de esa raza (Tomás hará pelos exclusivos por raza)
+ *   fx    capas de efecto encima (llamas, chispas); en combate se animarán más adelante
+ *   tonos (solo Drow) selector de color de piel
+ *   el    elemento que fija la subraza (Elemental) · petra: Petra inicial
+ *   dif   en qué cambia respecto de la raza madre (PENDIENTE: lo define Tomás)
+ * --------------------------------------------------------------------------- */
+const PELO_ELFA = {
+    id: "elfa_pelo_rojo_negro",
+    name: "Melena rojinegra",
+    imgs: { rojinegro: { src: "assets/40fd08a27fee74f9.webp", thumb: "assets/ab780e6c35c383fc.webp" } },
+  },
+  PELO_GOBLIN = {
+    id: "goblin_pelo_rojo",
+    name: "Melena roja",
+    imgs: { rojo: { src: "assets/6a3792dbc94474a7.webp", thumb: "assets/8f050372b8274282.webp" } },
+  };
+const SUBRAZAS = {
+  elfo: [
+    { id: "elfa", n: "Elfa", src: "assets/28231c1ceb1dc6c1.webp", hair: [PELO_ELFA] },
+    { id: "elfa_clara", n: "Elfa clara", src: "assets/debbba5b008f7294.webp", hair: [PELO_ELFA] },
+    { id: "elfa_afro", n: "Elfa afro", src: "assets/a2c49fe772830458.webp", hair: [PELO_ELFA] },
+    {
+      id: "drow",
+      n: "Drow (elfa oscura)",
+      el: "oscuridad",
+      tonos: [
+        { id: "violeta", n: "Violeta", src: "assets/b1d170dc509a8872.webp" },
+        { id: "azul", n: "Azul", src: "assets/0494ccfd2d123893.webp" },
+        { id: "gris", n: "Gris", src: "assets/5fb32f31fdcfdd93.webp" },
+      ],
+      hair: [PELO_ELFA],
+    },
+  ],
+  enano: [{ id: "enana", n: "Enana", src: "assets/76b8e10503b90112.webp" }],
+  demonio: [{ id: "demonia", n: "Demonia", src: "assets/d35544a7da5cbf03.webp" }],
+  orco: [{ id: "orca", n: "Orca", src: "assets/32f4acd54818b621.webp" }],
+  goblin: [{ id: "goblin", n: "Goblin", src: "assets/a6a4c55ea259342a.webp", hair: [PELO_GOBLIN] }],
+  esqueleto: [{ id: "esqueleto", n: "Esqueleto", src: "assets/fd4892028b6836a6.webp" }],
+  elemental: [
+    { id: "elem_fuego", n: "Fuego", el: "fuego", src: "assets/dceb3c3fd7c9f30c.webp", fx: ["assets/c950e3ae0e943174.webp"] },
+    { id: "elem_hielo", n: "Hielo", el: "hielo", src: "assets/51dd3682a644fecb.webp" },
+    { id: "elem_rayo", n: "Rayo", el: "rayo", src: "assets/e7fb95f7c149dbeb.webp", fx: ["assets/bbf4fad05ce82d31.webp"] },
+  ],
+  pez: [
+    { id: "pez_triton", n: "Tritón", src: "assets/b11344d1eaacebf3.webp" },
+    { id: "pez_langosta", n: "Langosta", src: "assets/b26c46341dcb9e91.webp" },
+  ],
+  petra: [
+    { id: "petra_fuego", n: "Petra de fuego", petra: "fuego", dx: -116, src: "assets/d0f205a1c5b9fdcb.webp" },
+    { id: "petra_hielo", n: "Petra de hielo", petra: "hielo", dx: -116, src: "assets/c5ff8f6d6fb471d2.webp" },
+    { id: "petra_rayo", n: "Petra de rayo", petra: "rayo", dx: -116, src: "assets/61a73c03b54b5b9f.webp" },
+    { id: "petra_veneno", n: "Petra de veneno", petra: "veneno", dx: -116, src: "assets/0fe539f01e9c7424.webp" },
+    { id: "petra_oscuridad", n: "Petra oscura", petra: "oscuridad", dx: -116, src: "assets/a2d047a5308b45e4.webp" },
+  ],
+};
+/** Subraza elegida para la raza actual (o null si la raza usa los cuerpos humanos). */
+function subOf() {
+  const L = SUBRAZAS[state.race];
+  if (!L) return null;
+  const want = (state.sub || {})[state.race];
+  return (
+    L.find((s) => s.id === want) ||
+    (state.race === "elemental" && L.find((s) => s.el === state.element)) ||
+    L[0]
+  );
+}
+/** Arma un "cuerpo" con la misma forma que los de BODIES a partir de la subraza. */
+const rbCache = {};
+function raceBody() {
+  const s = subOf();
+  if (!s) return null;
+  let src = s.src,
+    id = "r_" + s.id;
+  if (s.tonos) {
+    const t = s.tonos.find((x) => x.id === state.tono) || s.tonos[0];
+    src = t.src;
+    id += "_" + t.id;
+  }
+  if (!rbCache[id])
+    rbCache[id] = {
+      id,
+      name: s.n,
+      src,
+      dx: s.dx || 0,
+      faces: [],
+      hair: s.hair || [],
+      makeup: [],
+      fx: s.fx || [],
+      race: true,
+      supports: { rostros: false, cabello: !!(s.hair && s.hair.length), maquillaje_slots: 0 },
+    };
+  return rbCache[id];
+}
+/* ---------------------------------------------------------------------------
+ * AJUSTES DE CAPAS (v95). Modo diseño: abrir creador.html?ajuste=1.
+ * Cada capa puede correrse (dx, dy), escalarse (s) y espejarse (f), por
+ * combinación cuerpo|capa. Se leen de ajustes_creador.json (en el repo, valen
+ * para todos) y encima los del navegador (localStorage) mientras se prueban.
+ * --------------------------------------------------------------------------- */
+const AJUSTE_MODO = /[?&]ajuste=1/.test(location.search),
+  AJ_LS = "pacto_ajustes_creador";
+let AJ_FILE = {},
+  AJ_LOCAL = {};
+try {
+  AJ_LOCAL = JSON.parse(localStorage.getItem(AJ_LS) || "{}") || {};
+} catch (e) {}
+fetch("ajustes_creador.json?v=" + Date.now())
+  .then((r) => (r.ok ? r.json() : {}))
+  .then((j) => {
+    AJ_FILE = j && typeof j === "object" ? j : {};
+    if (typeof render === "function") render();
+  })
+  .catch(() => {});
+/** Ajuste de una capa (siempre devuelve un objeto completo). */
+function aj(bodyId, layer) {
+  const k = bodyId + "|" + layer,
+    a = AJ_LOCAL[k] || AJ_FILE[k] || {};
+  return { dx: a.dx || 0, dy: a.dy || 0, s: a.s || 1, f: !!a.f };
+}
+/** Punto fijo al escalar: el cuerpo escala desde los pies; el resto desde la cabeza. */
+const AJ_PIVOT = { cuerpo: [534, 1945], otro: [534, 300] };
+/** Dibuja una capa en un contexto de 1280×1984 (ox = margen extra a la izquierda). */
+function drawLayer(c, im, l, bodyId, ox) {
+  const a = aj(bodyId, l.key),
+    [px, py] = l.key === "cuerpo" ? AJ_PIVOT.cuerpo : AJ_PIVOT.otro;
+  c.save();
+  c.translate(ox + (l.x || 0) + a.dx + px, (l.y || 0) + a.dy + py);
+  c.scale(a.s * (a.f ? -1 : 1), a.s);
+  c.drawImage(im, -px, -py);
+  c.restore();
+}
 const ELEMS = [
   { id: "fuego", n: "Fuego", rel: "Odia: Elemental de Hielo (−30)." },
   { id: "hielo", n: "Hielo", rel: "Odia: Elemental de Fuego (−30)." },
@@ -441,7 +579,8 @@ const finalStats = () => {
 const blank = (b) => ({
   face: b.faces[0]?.id || null,
   style: b.hair[0]?.id || "ninguno",
-  color: "negro",
+  // color por defecto: negro si el peinado lo tiene; si no, el primero que traiga (ej. "rojo" en la Goblin)
+  color: !b.hair[0] || b.hair[0].imgs.negro ? "negro" : Object.keys(b.hair[0].imgs)[0],
   makeup: [null, null, null],
 });
 function valid(b, s) {
@@ -477,8 +616,14 @@ if (!["bueno", "amable", "neutral", "timido", "agresivo", "malo", "cruel"].inclu
 if (!["fuego", "hielo", "rayo"].includes(state.aff)) state.aff = "fuego";
 saved = JSON.parse(JSON.stringify(state));
 const body = () => BODIES.find((b) => b.id === state.body),
-  sel = () => state.sel[state.body],
-  hair = () => body().hair.find((h) => h.id === sel().style),
+  /** Cuerpo efectivo: el de la subraza si la raza tiene arte propio; si no, el humano elegido. */
+  eff = () => raceBody() || body(),
+  sel = () => {
+    const b = eff();
+    if (!state.sel[b.id]) state.sel[b.id] = valid(b, null);
+    return state.sel[b.id];
+  },
+  hair = () => eff().hair.find((h) => h.id === sel().style),
   part = (arr, id) => arr.find((x) => x.id === id);
 function makeItem(id, name, thumb, fn, extra = "") {
   let b = document.createElement("button");
@@ -501,7 +646,7 @@ function setTab(t) {
 }
 document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => setTab(b.dataset.tab)));
 function build() {
-  let b = body();
+  let b = eff();
   $("gBody").replaceChildren();
   BODIES.forEach((x) =>
     $("gBody").append(
@@ -596,30 +741,36 @@ function build() {
     $("gMk").append(bt);
   });
 }
-function draw() {
-  let b = body(),
-    s = sel();
-  ctx.clearRect(0, 0, 640, 992);
-  let layers = [];
-  layers.push({ src: b.src, y: 0 });
+/** Lista de capas a dibujar, de abajo hacia arriba, con su clave para los ajustes. */
+function layersOf(b, s) {
+  const L = [{ src: b.src, x: b.dx || 0, y: 0, key: "cuerpo" }];
   if (b.faces.length) {
-    let f = part(b.faces, s.face);
-    if (f) layers.push({ src: f.src, y: 0 });
+    const f = part(b.faces, s.face);
+    if (f) L.push({ src: f.src, y: 0, key: "rostro" });
     s.makeup.forEach((id) => {
-      let m = part(b.makeup, id);
-      if (m) layers.push({ src: m.src, y: 0 });
+      const m = part(b.makeup, id);
+      if (m) L.push({ src: m.src, y: 0, key: "maq:" + id });
     });
-    let h = hair();
-    if (h) {
-      let a = h.imgs[s.color];
-      if (a) layers.push({ src: a.src, y: h.offsetY || 0 });
-    }
   }
-  for (let l of layers) {
+  if (b.supports.cabello) {
+    const h = b.hair.find((x) => x.id === s.style);
+    if (h && h.imgs[s.color]) L.push({ src: h.imgs[s.color].src, y: h.offsetY || 0, key: "pelo:" + h.id });
+  }
+  (b.fx || []).forEach((src, i) => L.push({ src, y: 0, key: "fx:" + i }));
+  return L;
+}
+function draw() {
+  let b = eff(),
+    s = sel();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, 640, 992);
+  ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
+  for (let l of layersOf(b, s)) {
     let im = image(l.src);
-    if (im.complete && im.naturalWidth)
-      ctx.drawImage(im, 0, l.y * 0.5, 640, im.naturalHeight * 0.5);
+    if (im.complete && im.naturalWidth) drawLayer(ctx, im, l, b.id, 0);
   }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (AJUSTE_MODO) drawAjusteGuides();
 }
 function buildRace() {
   const rg = $("gRace");
@@ -640,7 +791,50 @@ function buildRace() {
   });
   const r = RACES.find((x) => x.id === state.race),
     el = ELEMS.find((e) => e.id === state.element);
-  $("elemBox").hidden = r.id !== "elemental" && state.cls !== "mago";
+  if (r.id === "elemental" && subOf()) state.element = subOf().el; // la subraza manda el elemento
+  // Desplegable de subrazas (v95): solo si la raza tiene más de una.
+  {
+    const L = SUBRAZAS[r.id],
+      sb = subOf();
+    $("subBox").hidden = !L || L.length < 2;
+    const se = $("selSub");
+    se.replaceChildren();
+    (L || []).forEach((x) => {
+      const o = document.createElement("option");
+      o.value = x.id;
+      o.textContent = x.n;
+      o.selected = sb && x.id === sb.id;
+      se.append(o);
+    });
+    se.onchange = () => {
+      state.sub = Object.assign({}, state.sub, { [r.id]: se.value });
+      const n = subOf();
+      if (n && n.el && r.id === "elemental") state.element = n.el;
+      render();
+    };
+    $("subTitle").textContent = r.id === "petra" ? "Petra inicial" : r.id === "elemental" ? "Elemento" : "Subraza";
+    const tg = $("gTono");
+    tg.replaceChildren();
+    tg.hidden = !(sb && sb.tonos);
+    if (sb && sb.tonos)
+      sb.tonos.forEach((t) => {
+        const b = document.createElement("button");
+        b.className = "rc";
+        b.setAttribute("aria-pressed", t.id === (state.tono || sb.tonos[0].id));
+        b.textContent = "Piel " + t.n.toLowerCase();
+        b.onclick = () => {
+          state.tono = t.id;
+          render();
+        };
+        tg.append(b);
+      });
+    $("subDif").innerHTML =
+      L && L.length > 1
+        ? '<span class="pend">⏳ Diferencias de la subraza: pendientes (las define Tomás). Por ahora solo cambia el aspecto.</span>'
+        : "";
+  }
+  // Selector de elemento del tomo: para la Maga (la Elemental elige su elemento como subraza).
+  $("elemBox").hidden = !(state.cls === "mago" && r.id !== "elemental");
   const eg = $("gElem");
   eg.replaceChildren();
   ELEMS.forEach((e) => {
@@ -791,28 +985,37 @@ function buildClase() {
   $("claseInfo").innerHTML = H.join("");
 }
 function render() {
-  let b = body(),
+  let b = eff(),
     s = sel(),
     locked = !b.supports.rostros;
-  if (locked && tab !== "cuerpo" && tab !== "raza" && tab !== "clase") tab = "cuerpo";
+  // Qué pestañas tienen sentido para este cuerpo (las razas con arte propio no tienen rostros ni maquillaje).
+  const okTab = {
+    cuerpo: true,
+    rostro: b.supports.rostros,
+    cabello: b.supports.cabello,
+    maquillaje: b.supports.maquillaje_slots > 0,
+    raza: true,
+    clase: true,
+  };
+  if (!okTab[tab]) tab = "cuerpo";
   build();
   buildRace();
   buildClase();
+  if (AJUSTE_MODO) buildAjuste();
   draw();
   document.querySelectorAll("nav button").forEach((bt) => {
     bt.setAttribute("aria-current", bt.dataset.tab === tab ? "true" : "false");
-    bt.disabled =
-      locked &&
-      bt.dataset.tab !== "cuerpo" &&
-      bt.dataset.tab !== "raza" &&
-      bt.dataset.tab !== "clase";
+    bt.disabled = !okTab[bt.dataset.tab];
   });
   ["cuerpo", "rostro", "cabello", "maquillaje", "raza", "clase"].forEach(
     (t) => ($("p-" + t).hidden = tab !== t),
   );
   $("gBody")
     .querySelectorAll("button")
-    .forEach((x) => x.setAttribute("aria-pressed", x.dataset.id === state.body ? "true" : "false"));
+    .forEach((x) => {
+      x.setAttribute("aria-pressed", !b.race && x.dataset.id === state.body ? "true" : "false");
+      x.disabled = !!b.race; // con raza de arte propio, Estándar/Delgado no aplican
+    });
   $("gFace")
     .querySelectorAll("button")
     .forEach((x) => x.setAttribute("aria-pressed", x.dataset.id === s.face ? "true" : "false"));
@@ -836,7 +1039,10 @@ function render() {
       x.textContent = "Ranura " + (i + 1) + ": " + (part(b.makeup, s.makeup[i])?.name || "Vacía");
       x.setAttribute("aria-pressed", i === slot ? "true" : "false");
     });
-  $("note").textContent = locked
+  $("note").textContent = b.race
+    ? "Esta raza usa su propio cuerpo (la cara ya viene en el dibujo)." +
+      (b.supports.cabello ? " Tiene peinados propios en la pestaña Cabello." : " Todavía no tiene peinados propios.")
+    : locked
     ? "Este cuerpo todavía no tiene rostros, peinados ni maquillaje propios."
     : "Todas las piezas se alinean sobre el mismo lienzo original de 1280 × 1984. El peinado Ondas incluye su desplazamiento vertical de −58 px.";
   $("status").textContent =
@@ -848,32 +1054,27 @@ function render() {
     " · " +
     (JSON.stringify(state) !== JSON.stringify(saved) ? "Cambios sin confirmar" : "Listo");
 }
+/** Alto del cuerpo humano de referencia en el lienzo (de la coronilla y≈46 a los pies y=1945). */
+const HUMANO_H = 1899,
+  HUMANO_W = 891; // ancho del cuerpo Estándar sin pelo (+ margen), para escalar igual a todas las razas
+/** Junta las capas en una imagen recortada (la que usa el juego). Devuelve { png, refH }. */
 function compose() {
-  let b = body(),
+  let b = eff(),
     s = sel(),
+    M = 300, // margen a los costados: la cola de la Petravaranus sale del lienzo
     c = document.createElement("canvas");
-  c.width = 1280;
+  c.width = 1280 + 2 * M;
   c.height = 1984;
   let x = c.getContext("2d");
   x.imageSmoothingEnabled = false;
-  let layers = [{ src: b.src, y: 0 }];
-  if (b.faces.length) {
-    let f = part(b.faces, s.face);
-    if (f) layers.push({ src: f.src, y: 0 });
-    s.makeup.forEach((id) => {
-      let m = part(b.makeup, id);
-      if (m) layers.push({ src: m.src, y: 0 });
-    });
-    let h = hair();
-    if (h && h.imgs[s.color]) layers.push({ src: h.imgs[s.color].src, y: h.offsetY || 0 });
-  }
+  let layers = layersOf(b, s);
   return Promise.all(
     layers.map((l) => {
       let im = image(l.src);
-      return im.decode().then(() => ({ im, y: l.y }));
+      return im.decode().then(() => ({ im, l }));
     }),
   ).then((ls) => {
-    for (let l of ls) x.drawImage(l.im, 0, l.y);
+    for (let q of ls) drawLayer(x, q.im, q.l, b.id, M);
     let raw = x.getImageData(0, 0, c.width, c.height),
       d = raw.data,
       minX = c.width,
@@ -896,12 +1097,15 @@ function compose() {
     let w = maxX - minX,
       h = maxY - minY,
       out = document.createElement("canvas");
-    out.width = 160;
-    out.height = Math.round((160 * h) / w);
+    // Humana: igual que antes (ancho fijo de 160). Razas con arte propio: misma escala que la humana,
+    // así la Goblin sale petisa y la Orca grandota; refH le dice al juego cuánto mide una humana.
+    const k = b.race ? 160 / HUMANO_W : 160 / w;
+    out.width = Math.round(w * k);
+    out.height = Math.round(h * k);
     let o = out.getContext("2d");
     o.imageSmoothingEnabled = true;
     o.drawImage(c, minX, minY, w, h, 0, 0, out.width, out.height);
-    return out.toDataURL("image/png");
+    return { png: out.toDataURL("image/png"), refH: b.race ? Math.round(HUMANO_H * k) : null };
   });
 }
 $("ok").onclick = async () => {
@@ -909,14 +1113,20 @@ $("ok").onclick = async () => {
   btn.disabled = true;
   $("status").textContent = "Preparando personaje…";
   try {
-    let png = await compose(),
+    let made = await compose(),
+      png = made.png,
+      sb = subOf(),
       character = {
         name: ($("charName").value || "Aventurera").trim().slice(0, 24) || "Aventurera",
-        body: state.body,
+        body: eff().id,
         appearance: JSON.parse(JSON.stringify(sel())),
         png,
         cls: state.cls === "ninguna" ? null : state.cls,
         race: state.race,
+        sub: sb ? sb.id : null,
+        tono: sb && sb.tonos ? state.tono || sb.tonos[0].id : null,
+        petra: sb && sb.petra ? sb.petra : null,
+        refH: made.refH,
         element: state.race === "elemental" || state.cls === "mago" ? state.element : null,
         pers: state.pers,
         aff: state.race === "elemental" || state.cls === "mago" ? state.element : state.aff,
@@ -937,4 +1147,143 @@ $("cancel").onclick = () => {
   state = JSON.parse(JSON.stringify(saved));
   render();
 };
+/* ---------------------------------------------------------------------------
+ * HERRAMIENTA DE AJUSTE (solo con ?ajuste=1). Para Tomás: mover, escalar y
+ * espejar capas a mano, y exportar ajustes_creador.json para subir al repo.
+ * --------------------------------------------------------------------------- */
+let ajCapa = "cuerpo",
+  ajPaso = 1;
+function guardarAjLocal() {
+  try {
+    localStorage.setItem(AJ_LS, JSON.stringify(AJ_LOCAL));
+  } catch (e) {}
+}
+/** Cambia el ajuste de la capa elegida del cuerpo actual. */
+function tocarAj(fn) {
+  const b = eff(),
+    k = b.id + "|" + ajCapa,
+    a = aj(b.id, ajCapa);
+  fn(a);
+  a.s = Math.round(a.s * 1000) / 1000;
+  if (!a.dx && !a.dy && a.s === 1 && !a.f) {
+    // vuelve al original: si el archivo tenía algo, lo anulamos explícitamente
+    if (AJ_FILE[k]) AJ_LOCAL[k] = { dx: 0, dy: 0, s: 1, f: false };
+    else delete AJ_LOCAL[k];
+  } else AJ_LOCAL[k] = a;
+  guardarAjLocal();
+  render();
+}
+/** Marca en la vista previa los pies (y=1945) y el centro del torso (x=534). */
+function drawAjusteGuides() {
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,80,80,.7)";
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath();
+  ctx.moveTo(0, 1945 / 2);
+  ctx.lineTo(640, 1945 / 2);
+  ctx.moveTo(534 / 2, 0);
+  ctx.lineTo(534 / 2, 992);
+  ctx.stroke();
+  ctx.restore();
+}
+function buildAjuste() {
+  let box = $("ajBox");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "ajBox";
+    document.querySelector(".opts").prepend(box);
+  }
+  const b = eff(),
+    caps = layersOf(b, sel()).map((l) => l.key),
+    a0 = aj(b.id, ajCapa);
+  if (!caps.includes(ajCapa)) ajCapa = "cuerpo";
+  const a = aj(b.id, ajCapa),
+    nom = (k) =>
+      k === "cuerpo" ? "Cuerpo" : k === "rostro" ? "Rostro" : k.startsWith("pelo:") ? "Pelo" : k.startsWith("maq:") ? "Maquillaje " + k.slice(4) : "Efecto " + k.slice(3);
+  box.innerHTML =
+    "<h3>🔧 Ajuste de capas · " +
+    b.name +
+    '</h3><div class="ajrow"><select id="ajSel" class="sel">' +
+    caps.map((k) => '<option value="' + k + '"' + (k === ajCapa ? " selected" : "") + ">" + nom(k) + "</option>").join("") +
+    '</select> <button class="act" id="ajPaso">Paso: ' +
+    ajPaso +
+    ' px</button></div><div class="ajrow"><button class="act" data-m="-1,0">←</button><button class="act" data-m="0,-1">↑</button><button class="act" data-m="0,1">↓</button><button class="act" data-m="1,0">→</button><button class="act" id="ajMas">＋</button><button class="act" id="ajMenos">－</button><button class="act" id="ajEsp">⇆</button><button class="act" id="ajRes">Original</button></div><p class="ajinfo">x ' +
+    a.dx +
+    " · y " +
+    a.dy +
+    " · tamaño " +
+    Math.round(a.s * 1000) / 10 +
+    "%" +
+    (a.f ? " · espejada" : "") +
+    '. También podés arrastrar la capa sobre la vista previa.</p><div class="ajrow"><button class="act ok" id="ajExp">Exportar ajustes_creador.json</button><button class="act" id="ajBorrar">Borrar ajustes de este navegador</button></div>';
+  void a0;
+  $("ajSel").onchange = (e) => {
+    ajCapa = e.target.value;
+    render();
+  };
+  $("ajPaso").onclick = () => {
+    ajPaso = ajPaso === 1 ? 10 : 1;
+    render();
+  };
+  box.querySelectorAll("[data-m]").forEach(
+    (bt) =>
+      (bt.onclick = () => {
+        const [mx, my] = bt.dataset.m.split(",").map(Number);
+        tocarAj((q) => {
+          q.dx += mx * ajPaso;
+          q.dy += my * ajPaso;
+        });
+      }),
+  );
+  $("ajMas").onclick = () => tocarAj((q) => (q.s *= 1 + 0.01 * ajPaso));
+  $("ajMenos").onclick = () => tocarAj((q) => (q.s /= 1 + 0.01 * ajPaso));
+  $("ajEsp").onclick = () => tocarAj((q) => (q.f = !q.f));
+  $("ajRes").onclick = () => tocarAj((q) => Object.assign(q, { dx: 0, dy: 0, s: 1, f: false }));
+  $("ajExp").onclick = () => {
+    const todo = Object.assign({}, AJ_FILE, AJ_LOCAL);
+    for (const k in todo) {
+      const q = todo[k];
+      if (!q.dx && !q.dy && (q.s || 1) === 1 && !q.f) delete todo[k];
+    }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(todo, null, 1)], { type: "application/json" })),
+      ln = document.createElement("a");
+    ln.href = url;
+    ln.download = "ajustes_creador.json";
+    document.body.append(ln);
+    ln.click();
+    ln.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  };
+  $("ajBorrar").onclick = () => {
+    AJ_LOCAL = {};
+    guardarAjLocal();
+    render();
+  };
+}
+if (AJUSTE_MODO) {
+  // Arrastrar sobre la vista previa mueve la capa elegida (la vista está a la mitad: ×2).
+  let drag = null;
+  const cv = $("preview");
+  cv.style.touchAction = "none";
+  cv.addEventListener("pointerdown", (e) => {
+    drag = { x: e.clientX, y: e.clientY };
+    cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const r = cv.getBoundingClientRect(),
+      f = 640 / r.width,
+      mx = Math.round((e.clientX - drag.x) * f * 2),
+      my = Math.round((e.clientY - drag.y) * f * 2);
+    if (!mx && !my) return;
+    drag = { x: e.clientX, y: e.clientY };
+    tocarAj((q) => {
+      q.dx += mx;
+      q.dy += my;
+    });
+  });
+  const fin = () => (drag = null);
+  cv.addEventListener("pointerup", fin);
+  cv.addEventListener("pointercancel", fin);
+}
 render();

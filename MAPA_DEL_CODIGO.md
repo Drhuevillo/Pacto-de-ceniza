@@ -53,6 +53,9 @@ La parte `?v=93` de los enlaces fuerza al navegador a bajar la versión nueva (a
 - **Pantalla de carga / "Faltan N archivos"** → `pagina-carga.js`, `lista-assets.js`, carpeta `assets/`.
 - **Age Gate / SFW-NSFW** → `pagina-gate.js`.
 - **Creador de personajes** (opciones, personalidad, afinidad) → `creador.js`, `creador.css`.
+- **Razas y subrazas con cuerpo propio** (v95) → `SUBRAZAS`, `subOf()`, `raceBody()` y `eff()` en `creador.js`. La Humana usa `BODIES`. Cada cuerpo nuevo va en el lienzo 1280×1984 con los pies en y=1945.
+- **Una capa del creador quedó corrida** (pelo, cuerpo, llamas) → abrir `creador.html?ajuste=1`, moverla y exportar `ajustes_creador.json` (se sube a la raíz del repo). Código: `aj()`, `drawLayer()`, `buildAjuste()` en `creador.js`.
+- **El personaje de una raza petisa o grandota sale del tamaño equivocado en combate** → `compose()` en `creador.js` (manda `refH`) y `refAltura()` en `juego-02-rig-animacion.js`.
 - **HUD (Ronda, Oro, botones de abajo)** → `juego.css` (reglas `body.full.fsm …`) y `juego.html`.
 - **Pantalla completa** → `toggleFS`, `syncFS` en `juego-19-menu-acciones.js`.
 - **Tablero no se dibuja** → `juego-21-render-arranque.js` (`buildBg`, `frame`, arranque al final) y `DATA` en `juego-01-base.js`.

@@ -226,7 +226,7 @@ for (const k in NPCART) {
 function npcSprite(k) {
   const i = NPCIMG[k];
   if (!i || !i.complete || !i.naturalWidth) return null;
-  const T = IM.custom ? IM.custom.height : STD_H,
+  const T = refAltura(),
     f = T / i.naturalHeight,
     c = document.createElement("canvas");
   c.width = Math.round(i.naturalWidth * f);
@@ -312,7 +312,7 @@ function makeNpcArt(k) {
   x.fill();
   R(ac, 35, 34, 3, 3);
   R(ac, 43, 34, 3, 3);
-  const T = IM.custom ? IM.custom.height : STD_H,
+  const T = refAltura(),
     c = document.createElement("canvas");
   c.width = Math.round((160 * T) / 342);
   c.height = T;

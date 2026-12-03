@@ -127,10 +127,17 @@ const sd2 = (x, y, a, b) => {
 };
 const RIGF = {},
   STD_H = 342;
+/** Altura de referencia de los personajes: la del customizable. Si es de una raza más baja o más alta
+ *  (Goblin, Enana, Orca…), el creador manda refH = cuánto mediría una humana a esa misma escala (v95). */
+function refAltura() {
+  if (!IM.custom) return STD_H;
+  const c = window.__customCharacter;
+  return c && Number(c.refH) > 0 ? Number(c.refH) : IM.custom.height;
+}
 window.IMO = {};
 /** Escala todos los sprites a la altura estándar (342 px) para que héroes y enemigos tengan proporciones coherentes. */
 function normSizes() {
-  const T = IM.custom ? IM.custom.height : STD_H;
+  const T = refAltura();
   for (const k of ["h0", "h1", "h2", "h3", "h4", "h5", "h6", "h7"]) {
     const im = IM[k];
     if (!im) continue;

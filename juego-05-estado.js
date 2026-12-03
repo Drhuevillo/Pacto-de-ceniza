@@ -124,6 +124,8 @@ function init() {
     );
     const cu = U[U.length - 1];
     cu.race = window.__customCharacter.race || "humano";
+    cu.sub = window.__customCharacter.sub || null; // subraza (v95)
+    cu.petra = window.__customCharacter.petra || null; // Petra inicial de la Petravaranus (v95)
     cu.element = window.__customCharacter.element || null;
     cu.cls = window.__customCharacter.cls || null;
     {

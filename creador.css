@@ -366,3 +366,38 @@ nav button[aria-current="true"] {
 #persBox #gAff .rc {
   flex: 1 1 28%;
 }
+
+/* v95: desplegable de subrazas y herramienta de ajuste (?ajuste=1) */
+.sel {
+  width: 100%;
+  padding: 6px;
+  margin: 4px 0;
+  background: var(--panel2);
+  color: var(--text);
+  border: 2px solid var(--gold);
+  border-radius: 6px;
+}
+#ajBox {
+  border: 2px dashed var(--gold);
+  border-radius: 8px;
+  padding: 6px;
+  margin-bottom: 8px;
+}
+#ajBox h3 {
+  margin: 0 0 4px;
+}
+.ajrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0;
+}
+.ajrow .sel {
+  width: auto;
+  flex: 1;
+}
+.ajinfo {
+  font-size: 12px;
+  color: var(--mute);
+  margin: 4px 0;
+}
