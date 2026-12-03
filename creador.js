@@ -161,6 +161,10 @@ const BODIES = [
     ["morado", "Morado", "#8757a8"],
     ["azul", "Azul", "#477bc5"],
     ["verde", "Verde", "#5c9b58"],
+    // v95-v96: colores de pelos de raza y nuevos
+    ["plateado", "Plateado", "#c9d1da"],
+    ["rojo", "Rojo", "#9a2a22"],
+    ["rojinegro", "Rojinegro", "linear-gradient(#b8261f 50%, #1d1a1a 50%)"],
   ];
 const $ = (id) => document.getElementById(id),
   ctx = $("preview").getContext("2d");
@@ -281,6 +285,35 @@ const RACES = [
     rel: "Con Petra de Fuego, Hielo o Rayo lo tratan como el Elemental de ese elemento.",
   },
 ];
+
+/* Piezas nuevas del creador del juego (v96). Se suman al cuerpo Estándar y, por eso, también
+ * quedan disponibles para todas las razas (menos la Petravaranus). */
+{
+  const E = BODIES.find((b) => b.id === "estandar"),
+    A = (src, thumb) => ({ src, thumb });
+  E.faces.push({ id: "estandar_rostro_pecas", name: "Pecas", src: "assets/65dcb6d693b376bb.webp", thumb: "assets/ceb4c9930b372cc9.webp" });
+  E.hair.push(
+    {
+      id: "estandar_pelo_ondas_vincha",
+      name: "Ondas con vincha",
+      imgs: {
+        negro: A("assets/5d18f5ae79079665.webp", "assets/eba73a0d21121e30.webp"),
+        plateado: A("assets/e81894f1b220c6fe.webp", "assets/3d8c254bd931490f.webp"),
+      },
+    },
+    { id: "estandar_pelo_corto_vincha", name: "Corto con vincha", imgs: { plateado: A("assets/08032b335394dd56.webp", "assets/b8aadf4fd63bcfbd.webp") } },
+    { id: "estandar_pelo_rojinegro", name: "Melena rojinegra", imgs: { rojinegro: A("assets/e6521761278197c4.webp", "assets/dd68708e144c09e0.webp") } },
+    {
+      id: "estandar_pelo_rojinegro_oreja",
+      name: "Melena rojinegra (oreja libre)",
+      imgs: { rojinegro: A("assets/aa79630bfea44b45.webp", "assets/96cd43efc000d52d.webp") },
+    },
+  );
+  E.makeup.push(
+    { id: "estandar_maquillaje_delineado", name: "Delineado y piercing", src: "assets/c14667d5a6bf309a.webp", thumb: "assets/07539d2cf0fb70a5.webp" },
+    { id: "estandar_tatuaje_pierna", name: "Tatuaje de pierna", src: "assets/c35046cbcbfc2660.webp", thumb: "assets/71dd1fd48a366661.webp" },
+  );
+}
 /* ---------------------------------------------------------------------------
  * SUBRAZAS (v95). Cada raza con arte propio lista sus subrazas; al elegir la
  * raza aparece un desplegable. La Humana no está acá: usa los cuerpos de BODIES
@@ -288,11 +321,11 @@ const RACES = [
  * Todos los cuerpos van en el mismo lienzo de 1280×1984 (pies en y=1945).
  *   src   cuerpo completo (ya trae la cara: por eso no hay rostros ni maquillaje)
  *   dx    corrimiento horizontal del cuerpo (las Petravaranus vienen corridas por la cola)
- *   hair  peinados propios de esa raza (Tomás hará pelos exclusivos por raza)
+ *   hair  peinados propios de esa raza (el creador del juego hará pelos exclusivos por raza)
  *   fx    capas de efecto encima (llamas, chispas); en combate se animarán más adelante
  *   tonos (solo Drow) selector de color de piel
  *   el    elemento que fija la subraza (Elemental) · petra: Petra inicial
- *   dif   en qué cambia respecto de la raza madre (PENDIENTE: lo define Tomás)
+ *   dif   en qué cambia respecto de la raza madre (PENDIENTE: lo define el creador del juego)
  * --------------------------------------------------------------------------- */
 const PELO_ELFA = {
     id: "elfa_pelo_rojo_negro",
@@ -302,7 +335,7 @@ const PELO_ELFA = {
   PELO_GOBLIN = {
     id: "goblin_pelo_rojo",
     name: "Melena roja",
-    imgs: { rojo: { src: "assets/6a3792dbc94474a7.webp", thumb: "assets/8f050372b8274282.webp" } },
+    imgs: { rojo: { src: "assets/c69438874831c139.webp", thumb: "assets/c706e98db2f1d115.webp" } },
   };
 const SUBRAZAS = {
   elfo: [
@@ -335,12 +368,23 @@ const SUBRAZAS = {
     { id: "pez_triton", n: "Tritón", src: "assets/b11344d1eaacebf3.webp" },
     { id: "pez_langosta", n: "Langosta", src: "assets/b26c46341dcb9e91.webp" },
   ],
+  // Petravaranus: nace NEUTRA. El desplegable "Ver con Petra" es solo una vista previa;
+  // el personaje (y su sprite en combate) es siempre el neutro hasta que equipe una Petra.
   petra: [
-    { id: "petra_fuego", n: "Petra de fuego", petra: "fuego", dx: -116, src: "assets/d0f205a1c5b9fdcb.webp" },
-    { id: "petra_hielo", n: "Petra de hielo", petra: "hielo", dx: -116, src: "assets/c5ff8f6d6fb471d2.webp" },
-    { id: "petra_rayo", n: "Petra de rayo", petra: "rayo", dx: -116, src: "assets/61a73c03b54b5b9f.webp" },
-    { id: "petra_veneno", n: "Petra de veneno", petra: "veneno", dx: -116, src: "assets/0fe539f01e9c7424.webp" },
-    { id: "petra_oscuridad", n: "Petra oscura", petra: "oscuridad", dx: -116, src: "assets/a2d047a5308b45e4.webp" },
+    {
+      id: "petra",
+      n: "Petravaranus",
+      dx: -116,
+      src: "assets/e6f1e034eb369bc3.webp",
+      soloRaza: true, // sin rostros, peinados ni maquillaje humanos por ahora
+      vistas: [
+        { id: "fuego", n: "Petra de fuego", src: "assets/d0f205a1c5b9fdcb.webp" },
+        { id: "hielo", n: "Petra de hielo", src: "assets/c5ff8f6d6fb471d2.webp" },
+        { id: "rayo", n: "Petra de rayo", src: "assets/61a73c03b54b5b9f.webp" },
+        { id: "veneno", n: "Petra de veneno", src: "assets/0fe539f01e9c7424.webp" },
+        { id: "oscuridad", n: "Petra oscura", src: "assets/a2d047a5308b45e4.webp" },
+      ],
+    },
   ],
 };
 /** Subraza elegida para la raza actual (o null si la raza usa los cuerpos humanos). */
@@ -356,7 +400,9 @@ function subOf() {
 }
 /** Arma un "cuerpo" con la misma forma que los de BODIES a partir de la subraza. */
 const rbCache = {};
-function raceBody() {
+/** Rostro "propio": deja la cara que ya trae el dibujo de la raza (no agrega capa). */
+const ROSTRO_PROPIO = { id: "raza_propio", name: "Propio de la raza", src: null, thumb: null };
+function raceBody(preview) {
   const s = subOf();
   if (!s) return null;
   let src = s.src,
@@ -366,20 +412,32 @@ function raceBody() {
     src = t.src;
     id += "_" + t.id;
   }
-  if (!rbCache[id])
-    rbCache[id] = {
+  // Vista previa con Petra: cambia el dibujo pero NO el id (los ajustes y lo elegido son del cuerpo neutro).
+  if (preview && s.vistas && state.vistaPetra) {
+    const v = s.vistas.find((x) => x.id === state.vistaPetra);
+    if (v) src = v.src;
+  }
+  const key = id + "|" + src;
+  if (!rbCache[key]) {
+    // Todas las razas (menos las de soloRaza) pueden usar también rostros, peinados y maquillaje
+    // de la humana, para probar cómo quedan; el creador después hace los propios y se ajustan con 🔧.
+    const H = s.soloRaza ? null : BODIES.find((b) => b.id === "estandar");
+    rbCache[key] = {
       id,
       name: s.n,
       src,
       dx: s.dx || 0,
-      faces: [],
-      hair: s.hair || [],
-      makeup: [],
+      faces: H ? [ROSTRO_PROPIO].concat(H.faces) : [],
+      hair: (s.hair || []).concat(H ? H.hair : []),
+      makeup: H ? H.makeup : [],
       fx: s.fx || [],
       race: true,
-      supports: { rostros: false, cabello: !!(s.hair && s.hair.length), maquillaje_slots: 0 },
+      supports: H
+        ? { rostros: true, cabello: true, maquillaje_slots: H.supports.maquillaje_slots }
+        : { rostros: false, cabello: !!(s.hair && s.hair.length), maquillaje_slots: 0 },
     };
-  return rbCache[id];
+  }
+  return rbCache[key];
 }
 /* ---------------------------------------------------------------------------
  * AJUSTES DE CAPAS (v95). Modo diseño: abrir creador.html?ajuste=1.
@@ -387,7 +445,8 @@ function raceBody() {
  * combinación cuerpo|capa. Se leen de ajustes_creador.json (en el repo, valen
  * para todos) y encima los del navegador (localStorage) mientras se prueban.
  * --------------------------------------------------------------------------- */
-const AJUSTE_MODO = /[?&]ajuste=1/.test(location.search),
+let AJUSTE_MODO = /[?&]ajuste=1/.test(location.search);
+const
   AJ_LS = "pacto_ajustes_creador";
 let AJ_FILE = {},
   AJ_LOCAL = {};
@@ -429,15 +488,6 @@ const ELEMS = [
   },
 ];
 const CLASSES = [
-  {
-    id: "ninguna",
-    n: "Sin clase",
-    m: {},
-    sk: "Super Ataque",
-    w: [],
-    pd: 'Todavía no tiene clase: ataca con "Super Ataque" y un arma corta básica. Cuando existan los trajes por clase podrás cambiarla.',
-    pend: "",
-  },
   {
     id: "espadachina",
     n: "Espadachina",
@@ -610,7 +660,7 @@ BODIES.forEach((b) => (state.sel[b.id] = valid(b, state.sel[b.id])));
 if (!BODIES.some((b) => b.id === state.body)) state.body = "estandar";
 if (!RACES.some((r) => r.id === state.race)) state.race = "humano";
 if (!ELEMS.some((e) => e.id === state.element)) state.element = "fuego";
-if (!CLASSES.some((x) => x.id === state.cls)) state.cls = "ninguna";
+if (!CLASSES.some((x) => x.id === state.cls)) state.cls = null; // sin clase no se puede confirmar
 if (!["bueno", "amable", "neutral", "timido", "agresivo", "malo", "cruel"].includes(state.pers))
   state.pers = "neutral";
 if (!["fuego", "hielo", "rayo"].includes(state.aff)) state.aff = "fuego";
@@ -746,7 +796,7 @@ function layersOf(b, s) {
   const L = [{ src: b.src, x: b.dx || 0, y: 0, key: "cuerpo" }];
   if (b.faces.length) {
     const f = part(b.faces, s.face);
-    if (f) L.push({ src: f.src, y: 0, key: "rostro" });
+    if (f && f.src) L.push({ src: f.src, y: 0, key: "rostro" });
     s.makeup.forEach((id) => {
       const m = part(b.makeup, id);
       if (m) L.push({ src: m.src, y: 0, key: "maq:" + id });
@@ -760,7 +810,7 @@ function layersOf(b, s) {
   return L;
 }
 function draw() {
-  let b = eff(),
+  let b = raceBody(true) || body(),
     s = sel();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, 640, 992);
@@ -795,24 +845,29 @@ function buildRace() {
   // Desplegable de subrazas (v95): solo si la raza tiene más de una.
   {
     const L = SUBRAZAS[r.id],
-      sb = subOf();
-    $("subBox").hidden = !L || L.length < 2;
+      sb = subOf(),
+      vistas = sb && sb.vistas; // Petravaranus: el desplegable es "Ver con Petra" (solo vista previa)
+    $("subBox").hidden = !vistas && (!L || L.length < 2);
     const se = $("selSub");
     se.replaceChildren();
-    (L || []).forEach((x) => {
+    const opts = vistas ? [{ id: "", n: "Neutra (así se juega)" }].concat(vistas) : L || [];
+    opts.forEach((x) => {
       const o = document.createElement("option");
       o.value = x.id;
       o.textContent = x.n;
-      o.selected = sb && x.id === sb.id;
+      o.selected = vistas ? x.id === (state.vistaPetra || "") : sb && x.id === sb.id;
       se.append(o);
     });
     se.onchange = () => {
-      state.sub = Object.assign({}, state.sub, { [r.id]: se.value });
-      const n = subOf();
-      if (n && n.el && r.id === "elemental") state.element = n.el;
+      if (vistas) state.vistaPetra = se.value || null;
+      else {
+        state.sub = Object.assign({}, state.sub, { [r.id]: se.value });
+        const n = subOf();
+        if (n && n.el && r.id === "elemental") state.element = n.el;
+      }
       render();
     };
-    $("subTitle").textContent = r.id === "petra" ? "Petra inicial" : r.id === "elemental" ? "Elemento" : "Subraza";
+    $("subTitle").textContent = vistas ? "Ver con Petra (solo vista previa)" : r.id === "elemental" ? "Elemento" : "Subraza";
     const tg = $("gTono");
     tg.replaceChildren();
     tg.hidden = !(sb && sb.tonos);
@@ -829,8 +884,10 @@ function buildRace() {
         tg.append(b);
       });
     $("subDif").innerHTML =
-      L && L.length > 1
-        ? '<span class="pend">⏳ Diferencias de la subraza: pendientes (las define Tomás). Por ahora solo cambia el aspecto.</span>'
+      vistas
+        ? '<span class="pend">La Petravaranus empieza neutra. En combate se ve neutra hasta que equipe una Petra.</span>'
+        : L && L.length > 1
+        ? '<span class="pend">⏳ Diferencias de la subraza: pendientes (las define el creador). Por ahora solo cambia el aspecto.</span>'
         : "";
   }
   // Selector de elemento del tomo: para la Maga (la Elemental elige su elemento como subraza).
@@ -949,8 +1006,12 @@ function buildClase() {
     };
     gg.append(b);
   });
-  const k = CLASSES.find((x) => x.id === state.cls),
-    lab = { hp: "PV", atk: "ataque", def: "defensa", mov: "movimiento" },
+  const k = CLASSES.find((x) => x.id === state.cls);
+  if (!k) {
+    $("claseInfo").innerHTML = "<p><b>Elegí una clase.</b> Es obligatoria para confirmar el personaje.</p>";
+    return;
+  }
+  const lab = { hp: "PV", atk: "ataque", def: "defensa", mov: "movimiento" },
     ms =
       Object.entries(k.m)
         .map(([a, v]) => (v > 0 ? "+" : "") + v + " " + lab[a])
@@ -1002,6 +1063,7 @@ function render() {
   buildRace();
   buildClase();
   if (AJUSTE_MODO) buildAjuste();
+  $("preview").style.touchAction = AJUSTE_MODO ? "none" : "";
   draw();
   document.querySelectorAll("nav button").forEach((bt) => {
     bt.setAttribute("aria-current", bt.dataset.tab === tab ? "true" : "false");
@@ -1040,12 +1102,15 @@ function render() {
       x.setAttribute("aria-pressed", i === slot ? "true" : "false");
     });
   $("note").textContent = b.race
-    ? "Esta raza usa su propio cuerpo (la cara ya viene en el dibujo)." +
-      (b.supports.cabello ? " Tiene peinados propios en la pestaña Cabello." : " Todavía no tiene peinados propios.")
+    ? b.supports.rostros
+      ? 'Esta raza usa su propio cuerpo. Podés probarle rostros, peinados y maquillaje de la humana ("Propio de la raza" deja su cara original); si algo queda corrido, acomodalo con 🔧 Ajustar.'
+      : "Esta raza por ahora solo usa su dibujo (sin rostros, peinados ni maquillaje)."
     : locked
     ? "Este cuerpo todavía no tiene rostros, peinados ni maquillaje propios."
     : "Todas las piezas se alinean sobre el mismo lienzo original de 1280 × 1984. El peinado Ondas incluye su desplazamiento vertical de −58 px.";
+  $("ok").disabled = !state.cls;
   $("status").textContent =
+    (state.cls ? "" : "⚠ Falta elegir clase · ") +
     b.name +
     " · " +
     (part(b.faces, s.face)?.name || "Sin rostro") +
@@ -1109,6 +1174,11 @@ function compose() {
   });
 }
 $("ok").onclick = async () => {
+  if (!state.cls) {
+    tab = "clase";
+    render();
+    return;
+  }
   let btn = $("ok");
   btn.disabled = true;
   $("status").textContent = "Preparando personaje…";
@@ -1121,7 +1191,7 @@ $("ok").onclick = async () => {
         body: eff().id,
         appearance: JSON.parse(JSON.stringify(sel())),
         png,
-        cls: state.cls === "ninguna" ? null : state.cls,
+        cls: state.cls,
         race: state.race,
         sub: sb ? sb.id : null,
         tono: sb && sb.tonos ? state.tono || sb.tonos[0].id : null,
@@ -1148,7 +1218,7 @@ $("cancel").onclick = () => {
   render();
 };
 /* ---------------------------------------------------------------------------
- * HERRAMIENTA DE AJUSTE (solo con ?ajuste=1). Para Tomás: mover, escalar y
+ * HERRAMIENTA DE AJUSTE (solo con ?ajuste=1). Para el creador: mover, escalar y
  * espejar capas a mano, y exportar ajustes_creador.json para subir al repo.
  * --------------------------------------------------------------------------- */
 let ajCapa = "cuerpo",
@@ -1260,12 +1330,29 @@ function buildAjuste() {
     render();
   };
 }
-if (AJUSTE_MODO) {
+/* Botón 🔧 Ajustar (TEMPORAL para el creador del juego: sacarlo antes de publicar la versión final).
+ * También se abre directo con creador.html?ajuste=1. */
+{
+  const bt = document.createElement("button");
+  bt.className = "act";
+  bt.id = "ajToggle";
+  bt.textContent = "🔧 Ajustar";
+  bt.onclick = () => {
+    AJUSTE_MODO = !AJUSTE_MODO;
+    if (!AJUSTE_MODO && $("ajBox")) $("ajBox").remove();
+    bt.setAttribute("aria-pressed", AJUSTE_MODO);
+    render();
+  };
+  bt.setAttribute("aria-pressed", AJUSTE_MODO);
+  $("cancel").before(bt);
+}
+{
   // Arrastrar sobre la vista previa mueve la capa elegida (la vista está a la mitad: ×2).
   let drag = null;
   const cv = $("preview");
-  cv.style.touchAction = "none";
+  // el gesto táctil solo se captura con el ajuste prendido (si no, se puede deslizar la página)
   cv.addEventListener("pointerdown", (e) => {
+    if (!AJUSTE_MODO) return;
     drag = { x: e.clientX, y: e.clientY };
     cv.setPointerCapture(e.pointerId);
   });
