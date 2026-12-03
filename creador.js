@@ -464,16 +464,17 @@ fetch("ajustes_creador.json?v=" + Date.now())
 function aj(bodyId, layer) {
   const k = bodyId + "|" + layer,
     a = AJ_LOCAL[k] || AJ_FILE[k] || {};
-  return { dx: a.dx || 0, dy: a.dy || 0, s: a.s || 1, f: !!a.f };
+  return { dx: a.dx || 0, dy: a.dy || 0, s: a.s || 1, f: !!a.f, r: a.r || 0 };
 }
-/** Punto fijo al escalar: el cuerpo escala desde los pies; el resto desde la cabeza. */
-const AJ_PIVOT = { cuerpo: [534, 1945], otro: [534, 300] };
+/** Punto fijo al escalar y rotar: el cuerpo desde los pies, la armadura desde el torso, el resto desde la cabeza. */
+const AJ_PIVOT = { cuerpo: [534, 1945], arm: [534, 800], otro: [534, 300] };
 /** Dibuja una capa en un contexto de 1280×1984 (ox = margen extra a la izquierda). */
 function drawLayer(c, im, l, bodyId, ox) {
   const a = aj(bodyId, l.key),
-    [px, py] = l.key === "cuerpo" ? AJ_PIVOT.cuerpo : AJ_PIVOT.otro;
+    [px, py] = l.key === "cuerpo" ? AJ_PIVOT.cuerpo : l.key.startsWith("arm:") ? AJ_PIVOT.arm : AJ_PIVOT.otro;
   c.save();
   c.translate(ox + (l.x || 0) + a.dx + px, (l.y || 0) + a.dy + py);
+  if (a.r) c.rotate((a.r * Math.PI) / 180);
   c.scale(a.s * (a.f ? -1 : 1), a.s);
   c.drawImage(im, -px, -py);
   c.restore();
@@ -626,26 +627,43 @@ const finalStats = () => {
   s.mov = Math.max(1, s.mov);
   return s;
 };
+/* ---------------------------------------------------------------------------
+ * LISTAS EFECTIVAS (v97): lo que trae el cuerpo + "Mis assets" (piezas que el
+ * jugador o el creador del juego cargan desde su dispositivo, guardadas en el
+ * navegador) + armaduras. Siempre usar estas funciones en vez de b.faces/b.hair.
+ * --------------------------------------------------------------------------- */
+const MIOS = { pelo: [], rostro: [], maquillaje: [], armadura: [] };
+/** Armaduras oficiales del creador (vacía por ahora: cuando estén, se agregan acá con
+ *  { id, name, src, thumb } en el lienzo 1280×1984, igual que el resto de las capas). */
+const ARMADURAS = [];
+const FC = (b) => (b.supports.rostros ? b.faces.concat(MIOS.rostro) : []),
+  HR = (b) => (b.supports.cabello ? b.hair.concat(MIOS.pelo) : []),
+  MK = (b) => (b.supports.maquillaje_slots > 0 ? b.makeup.concat(MIOS.maquillaje) : []),
+  AR = () => ARMADURAS.concat(MIOS.armadura);
 const blank = (b) => ({
   face: b.faces[0]?.id || null,
   style: b.hair[0]?.id || "ninguno",
   // color por defecto: negro si el peinado lo tiene; si no, el primero que traiga (ej. "rojo" en la Goblin)
   color: !b.hair[0] || b.hair[0].imgs.negro ? "negro" : Object.keys(b.hair[0].imgs)[0],
   makeup: [null, null, null],
+  armor: null,
 });
 function valid(b, s) {
   let d = blank(b);
   if (!s) return d;
-  if (b.faces.some((x) => x.id === s.face)) d.face = s.face;
-  if (s.style === "ninguno" || b.hair.some((x) => x.id === s.style)) d.style = s.style;
+  // Lo de "Mis assets" (id mio_…) se conserva aunque todavía no haya cargado del navegador.
+  const mio = (id) => typeof id === "string" && id.startsWith("mio_");
+  if (mio(s.face) || FC(b).some((x) => x.id === s.face)) d.face = s.face;
+  if (s.style === "ninguno" || mio(s.style) || HR(b).some((x) => x.id === s.style)) d.style = s.style;
   if (Array.isArray(s.makeup))
     d.makeup = [0, 1, 2].map((i) =>
-      b.makeup.some((x) => x.id === s.makeup[i]) ? s.makeup[i] : null,
+      mio(s.makeup[i]) || MK(b).some((x) => x.id === s.makeup[i]) ? s.makeup[i] : null,
     );
-  let h = b.hair.find((x) => x.id === d.style);
+  let h = HR(b).find((x) => x.id === d.style);
   if (h) {
     d.color = h.imgs[s.color] ? s.color : h.imgs.negro ? "negro" : Object.keys(h.imgs)[0];
-  }
+  } else if (mio(d.style)) d.color = s.color;
+  d.armor = s.armor || null;
   return d;
 }
 let state = { body: "estandar", sel: {} },
@@ -673,7 +691,7 @@ const body = () => BODIES.find((b) => b.id === state.body),
     if (!state.sel[b.id]) state.sel[b.id] = valid(b, null);
     return state.sel[b.id];
   },
-  hair = () => eff().hair.find((h) => h.id === sel().style),
+  hair = () => HR(eff()).find((h) => h.id === sel().style),
   part = (arr, id) => arr.find((x) => x.id === id);
 function makeItem(id, name, thumb, fn, extra = "") {
   let b = document.createElement("button");
@@ -708,7 +726,7 @@ function build() {
     ),
   );
   $("gFace").replaceChildren();
-  b.faces.forEach((f) =>
+  FC(b).forEach((f) =>
     $("gFace").append(
       makeItem(f.id, f.name, f.thumb, () => {
         sel().face = f.id;
@@ -729,7 +747,7 @@ function build() {
       "none",
     ),
   );
-  b.hair.forEach((h) => {
+  HR(b).forEach((h) => {
     let c = h.imgs[sel().color] ? sel().color : Object.keys(h.imgs)[0];
     $("gStyle").append(
       makeItem(h.id, h.name, h.imgs[c].thumb, () => {
@@ -779,7 +797,7 @@ function build() {
     render();
   };
   $("gMk").append(none);
-  b.makeup.forEach((m) => {
+  MK(b).forEach((m) => {
     let bt = document.createElement("button");
     bt.className = "opt";
     bt.textContent = m.name;
@@ -794,16 +812,18 @@ function build() {
 /** Lista de capas a dibujar, de abajo hacia arriba, con su clave para los ajustes. */
 function layersOf(b, s) {
   const L = [{ src: b.src, x: b.dx || 0, y: 0, key: "cuerpo" }];
-  if (b.faces.length) {
-    const f = part(b.faces, s.face);
+  if (FC(b).length) {
+    const f = part(FC(b), s.face);
     if (f && f.src) L.push({ src: f.src, y: 0, key: "rostro" });
     s.makeup.forEach((id) => {
-      const m = part(b.makeup, id);
+      const m = part(MK(b), id);
       if (m) L.push({ src: m.src, y: 0, key: "maq:" + id });
     });
   }
+  const ar = part(AR(), s.armor); // armadura: encima del cuerpo y el maquillaje, debajo del pelo
+  if (ar) L.push({ src: ar.src, y: 0, key: "arm:" + ar.id });
   if (b.supports.cabello) {
-    const h = b.hair.find((x) => x.id === s.style);
+    const h = HR(b).find((x) => x.id === s.style);
     if (h && h.imgs[s.color]) L.push({ src: h.imgs[s.color].src, y: h.offsetY || 0, key: "pelo:" + h.id });
   }
   (b.fx || []).forEach((src, i) => L.push({ src, y: 0, key: "fx:" + i }));
@@ -1057,19 +1077,24 @@ function render() {
     maquillaje: b.supports.maquillaje_slots > 0,
     raza: true,
     clase: true,
+    armadura: true,
+    mios: true,
   };
   if (!okTab[tab]) tab = "cuerpo";
   build();
+  buildArmadura();
+  buildMios();
   buildRace();
   buildClase();
   if (AJUSTE_MODO) buildAjuste();
   $("preview").style.touchAction = AJUSTE_MODO ? "none" : "";
+  if ($("ajToggle")) $("ajToggle").setAttribute("aria-pressed", AJUSTE_MODO);
   draw();
   document.querySelectorAll("nav button").forEach((bt) => {
     bt.setAttribute("aria-current", bt.dataset.tab === tab ? "true" : "false");
     bt.disabled = !okTab[bt.dataset.tab];
   });
-  ["cuerpo", "rostro", "cabello", "maquillaje", "raza", "clase"].forEach(
+  ["cuerpo", "rostro", "cabello", "maquillaje", "armadura", "raza", "clase", "mios"].forEach(
     (t) => ($("p-" + t).hidden = tab !== t),
   );
   $("gBody")
@@ -1098,7 +1123,7 @@ function render() {
   $("slots")
     .querySelectorAll("button")
     .forEach((x, i) => {
-      x.textContent = "Ranura " + (i + 1) + ": " + (part(b.makeup, s.makeup[i])?.name || "Vacía");
+      x.textContent = "Ranura " + (i + 1) + ": " + (part(MK(b), s.makeup[i])?.name || "Vacía");
       x.setAttribute("aria-pressed", i === slot ? "true" : "false");
     });
   $("note").textContent = b.race
@@ -1113,7 +1138,7 @@ function render() {
     (state.cls ? "" : "⚠ Falta elegir clase · ") +
     b.name +
     " · " +
-    (part(b.faces, s.face)?.name || "Sin rostro") +
+    (part(FC(b), s.face)?.name || "Sin rostro") +
     " · " +
     (hair()?.name || "Sin cabello") +
     " · " +
@@ -1235,7 +1260,8 @@ function tocarAj(fn) {
     a = aj(b.id, ajCapa);
   fn(a);
   a.s = Math.round(a.s * 1000) / 1000;
-  if (!a.dx && !a.dy && a.s === 1 && !a.f) {
+  a.r = Math.round(a.r * 10) / 10;
+  if (!a.dx && !a.dy && a.s === 1 && !a.f && !a.r) {
     // vuelve al original: si el archivo tenía algo, lo anulamos explícitamente
     if (AJ_FILE[k]) AJ_LOCAL[k] = { dx: 0, dy: 0, s: 1, f: false };
     else delete AJ_LOCAL[k];
@@ -1269,7 +1295,7 @@ function buildAjuste() {
   if (!caps.includes(ajCapa)) ajCapa = "cuerpo";
   const a = aj(b.id, ajCapa),
     nom = (k) =>
-      k === "cuerpo" ? "Cuerpo" : k === "rostro" ? "Rostro" : k.startsWith("pelo:") ? "Pelo" : k.startsWith("maq:") ? "Maquillaje " + k.slice(4) : "Efecto " + k.slice(3);
+      k === "cuerpo" ? "Cuerpo" : k === "rostro" ? "Rostro" : k.startsWith("pelo:") ? "Pelo" : k.startsWith("maq:") ? "Maquillaje " + k.slice(4) : k.startsWith("arm:") ? "Armadura" : "Efecto " + k.slice(3);
   box.innerHTML =
     "<h3>🔧 Ajuste de capas · " +
     b.name +
@@ -1277,13 +1303,14 @@ function buildAjuste() {
     caps.map((k) => '<option value="' + k + '"' + (k === ajCapa ? " selected" : "") + ">" + nom(k) + "</option>").join("") +
     '</select> <button class="act" id="ajPaso">Paso: ' +
     ajPaso +
-    ' px</button></div><div class="ajrow"><button class="act" data-m="-1,0">←</button><button class="act" data-m="0,-1">↑</button><button class="act" data-m="0,1">↓</button><button class="act" data-m="1,0">→</button><button class="act" id="ajMas">＋</button><button class="act" id="ajMenos">－</button><button class="act" id="ajEsp">⇆</button><button class="act" id="ajRes">Original</button></div><p class="ajinfo">x ' +
+    ' px</button></div><div class="ajrow"><button class="act" data-m="-1,0">←</button><button class="act" data-m="0,-1">↑</button><button class="act" data-m="0,1">↓</button><button class="act" data-m="1,0">→</button><button class="act" id="ajMas">＋</button><button class="act" id="ajMenos">－</button><button class="act" id="ajRotI" title="Rotar a la izquierda">⟲</button><button class="act" id="ajRotD" title="Rotar a la derecha">⟳</button><button class="act" id="ajEsp">⇆</button><button class="act" id="ajRes">Original</button></div><p class="ajinfo">x ' +
     a.dx +
     " · y " +
     a.dy +
     " · tamaño " +
     Math.round(a.s * 1000) / 10 +
     "%" +
+    (a.r ? " · giro " + a.r + "°" : "") +
     (a.f ? " · espejada" : "") +
     '. También podés arrastrar la capa sobre la vista previa.</p><div class="ajrow"><button class="act ok" id="ajExp">Exportar ajustes_creador.json</button><button class="act" id="ajBorrar">Borrar ajustes de este navegador</button></div>';
   void a0;
@@ -1308,12 +1335,15 @@ function buildAjuste() {
   $("ajMas").onclick = () => tocarAj((q) => (q.s *= 1 + 0.01 * ajPaso));
   $("ajMenos").onclick = () => tocarAj((q) => (q.s /= 1 + 0.01 * ajPaso));
   $("ajEsp").onclick = () => tocarAj((q) => (q.f = !q.f));
-  $("ajRes").onclick = () => tocarAj((q) => Object.assign(q, { dx: 0, dy: 0, s: 1, f: false }));
+  // Giro: 1° por toque (10° con "Paso: 10 px")
+  $("ajRotI").onclick = () => tocarAj((q) => (q.r -= ajPaso));
+  $("ajRotD").onclick = () => tocarAj((q) => (q.r += ajPaso));
+  $("ajRes").onclick = () => tocarAj((q) => Object.assign(q, { dx: 0, dy: 0, s: 1, f: false, r: 0 }));
   $("ajExp").onclick = () => {
     const todo = Object.assign({}, AJ_FILE, AJ_LOCAL);
     for (const k in todo) {
       const q = todo[k];
-      if (!q.dx && !q.dy && (q.s || 1) === 1 && !q.f) delete todo[k];
+      if (!q.dx && !q.dy && (q.s || 1) === 1 && !q.f && !q.r) delete todo[k];
     }
     const url = URL.createObjectURL(new Blob([JSON.stringify(todo, null, 1)], { type: "application/json" })),
       ln = document.createElement("a");
@@ -1330,8 +1360,8 @@ function buildAjuste() {
     render();
   };
 }
-/* Botón 🔧 Ajustar (TEMPORAL para el creador del juego: sacarlo antes de publicar la versión final).
- * También se abre directo con creador.html?ajuste=1. */
+/* Botón 🔧 Ajustar: PERMANENTE (decisión del creador, 3/12): también lo usan los jugadores.
+ * Los ajustes quedan en su navegador y se "hornean" en el sprite al confirmar. Abre igual con ?ajuste=1. */
 {
   const bt = document.createElement("button");
   bt.className = "act";
@@ -1373,4 +1403,305 @@ function buildAjuste() {
   cv.addEventListener("pointerup", fin);
   cv.addEventListener("pointercancel", fin);
 }
+/* ===========================================================================
+ * ARMADURA (v97): pestaña lista para las armaduras del creador del juego
+ * (ARMADURAS, arriba) y las que cada uno cargue en "Mis assets".
+ * =========================================================================== */
+function buildArmadura() {
+  const g = $("gArm");
+  g.replaceChildren();
+  g.append(
+    makeItem("", "Sin armadura", null, () => {
+      sel().armor = null;
+      render();
+    }, "none"),
+  );
+  AR().forEach((a) =>
+    g.append(
+      makeItem(a.id, a.name, a.thumb, () => {
+        sel().armor = a.id;
+        render();
+      }),
+    ),
+  );
+  g.querySelectorAll("button").forEach((x) =>
+    x.setAttribute("aria-pressed", (x.dataset.id || null) === (sel().armor || null) ? "true" : "false"),
+  );
+  $("armVacio").hidden = AR().length > 0;
+}
+
+/* ===========================================================================
+ * MIS ASSETS (v97): cargar PNG propios desde el dispositivo para probarlos en el
+ * creador y en combate (al confirmar, quedan dentro del sprite del personaje).
+ * Se guardan en el navegador (IndexedDB), no en el repo: para que sean oficiales
+ * hay que pasárselos a Kara.
+ *
+ * "Acomodador automático": NO es una IA. Es un conjunto de reglas:
+ *  1) Detecta el TIPO por el nombre del archivo (pelo, cara, maquillaje, armadura…)
+ *     y, si no dice nada, por dónde está el dibujo dentro del lienzo.
+ *  2) Si la imagen ya viene en el lienzo de 1280×1984, la usa tal cual.
+ *  3) Si viene recortada, mide el cuerpo elegido (coronilla, ancho de cabeza,
+ *     hombros, cadera) y la ubica y escala según el tipo.
+ * Después se afina con 🔧 Ajustar.
+ * =========================================================================== */
+const MIOS_DB = "pacto_mis_assets",
+  TIPOS = { pelo: "Pelo", rostro: "Rostro", maquillaje: "Maquillaje / tatuaje", armadura: "Armadura" };
+let misLista = []; // [{ id, tipo, nombre, blob, url, thumb }]
+function idb() {
+  return new Promise((ok, mal) => {
+    const r = indexedDB.open(MIOS_DB, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("assets", { keyPath: "id" });
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => mal(r.error);
+  });
+}
+async function idbTx(modo, fn) {
+  const db = await idb();
+  return new Promise((ok, mal) => {
+    const tx = db.transaction("assets", modo),
+      st = tx.objectStore("assets"),
+      r = fn(st);
+    tx.oncomplete = () => ok(r && r.result);
+    tx.onerror = () => mal(tx.error);
+  });
+}
+/** Pasa misLista a las listas MIOS que usan el creador y el dibujo. */
+function publicarMios() {
+  Object.keys(MIOS).forEach((k) => (MIOS[k] = []));
+  misLista.forEach((a) => {
+    const base = { id: a.id, name: "⭐ " + a.nombre, src: a.url, thumb: a.thumb };
+    if (a.tipo === "pelo") MIOS.pelo.push({ id: a.id, name: base.name, imgs: { propio: { src: a.url, thumb: a.thumb } } });
+    else if (MIOS[a.tipo]) MIOS[a.tipo].push(base);
+  });
+}
+async function cargarMios() {
+  try {
+    const todos = (await idbTx("readonly", (st) => st.getAll())) || [];
+    misLista = todos.map((a) => Object.assign(a, { url: URL.createObjectURL(a.blob) }));
+    publicarMios();
+    render();
+  } catch (e) {
+    console.warn("Mis assets: no se pudo abrir el almacenamiento del navegador", e);
+  }
+}
+/** Imagen (File/Blob) → canvas con su contenido. */
+function aCanvas(file) {
+  return new Promise((ok, mal) => {
+    const im = new Image();
+    im.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = im.naturalWidth;
+      c.height = im.naturalHeight;
+      c.getContext("2d").drawImage(im, 0, 0);
+      URL.revokeObjectURL(im.src);
+      ok(c);
+    };
+    im.onerror = () => mal(new Error("No es una imagen válida"));
+    im.src = URL.createObjectURL(file);
+  });
+}
+/** Caja del dibujo (píxeles no transparentes). */
+function cajaAlfa(c) {
+  const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+  let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < c.height; y++)
+    for (let x = 0; x < c.width; x++)
+      if (d[(y * c.width + x) * 4 + 3] > 20) {
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+  return x1 < 0 ? null : { x0, y0, x1, y1, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
+/** Mide el cuerpo elegido en el lienzo: coronilla, cabeza, hombros y cadera. */
+async function medidasCuerpo(b) {
+  const im = image(b.src);
+  await im.decode();
+  const c = document.createElement("canvas");
+  c.width = 1280;
+  c.height = 1984;
+  const x = c.getContext("2d");
+  x.drawImage(im, b.dx || 0, 0);
+  const d = x.getImageData(0, 0, 1280, 1984).data,
+    fila = (y) => {
+      let a = -1, z = -1, n = 0, sx = 0;
+      for (let i = 0; i < 1280; i++)
+        if (d[(y * 1280 + i) * 4 + 3] > 20) {
+          if (a < 0) a = i;
+          z = i;
+          n++;
+          sx += i;
+        }
+      return { a, z, n, cx: n ? sx / n : 640 };
+    };
+  let top = 0;
+  while (top < 1984 && fila(top).n === 0) top++;
+  const H = 1945 - top,
+    cab = fila(Math.round(top + H * 0.06)), // a la altura de las sienes
+    hom = fila(Math.round(top + H * 0.22)), // ancho de hombros (con las hombreras)
+    cad = fila(Math.round(top + H * 0.47)); // cadera
+  // Hombros: primera fila (debajo de la cabeza) que es mucho más ancha que la cabeza.
+  // Sirve para cuerpos con otras proporciones (la Goblin tiene la cabeza más grande).
+  const cabW = Math.max(40, cab.z - cab.a);
+  let homY = Math.round(top + H * 0.2);
+  for (let y = Math.round(top + H * 0.08); y < top + H * 0.35; y += 2) {
+    const f = fila(y);
+    if (f.z - f.a > cabW * 1.9) {
+      homY = y;
+      break;
+    }
+  }
+  return {
+    top,
+    H,
+    homY,
+    cabCx: cab.cx,
+    cabW: Math.max(40, cab.z - cab.a),
+    cabH: H * 0.135,
+    homCx: hom.cx,
+    homW: Math.max(80, hom.z - hom.a),
+    cadY: top + H * 0.47,
+    cadW: Math.max(80, cad.z - cad.a),
+  };
+}
+/** Adivina el tipo: primero por el nombre del archivo, después por la posición en el lienzo. */
+function adivinarTipo(nombre, c, caja) {
+  const n = nombre.toLowerCase();
+  if (/pelo|cabell|hair|pein|melena|trenza|coleta/.test(n)) return "pelo";
+  if (/maquill|makeup|delinea|labial|tatu|tattoo|pierc/.test(n)) return "maquillaje";
+  if (/rostro|cara|face|cabeza|head/.test(n)) return "rostro";
+  if (/armad|armor|armour|peto|coraza|casco|helm|hombrer/.test(n)) return "armadura";
+  if (c.width === 1280 && c.height === 1984 && caja) {
+    if (caja.y1 < 480) {
+      if (caja.w < 220 && caja.h < 200) return "maquillaje"; // pequeño y sobre la cara
+      return caja.y0 < 80 ? "pelo" : "rostro";
+    }
+    if (caja.y0 > 400) return caja.w < 300 ? "maquillaje" : "armadura";
+  }
+  if (caja && caja.h > caja.w * 1.6) return "armadura";
+  return "pelo";
+}
+/** Convierte la pieza al lienzo común 1280×1984, ubicándola según el tipo (modo automático). */
+async function aLienzo(c, caja, tipo, modo, b) {
+  const L = document.createElement("canvas");
+  L.width = 1280;
+  L.height = 1984;
+  const x = L.getContext("2d");
+  if (c.width === 1280 && c.height === 1984) {
+    x.drawImage(c, 0, 0); // ya viene en el lienzo: tal cual
+    return L;
+  }
+  const m = await medidasCuerpo(b);
+  let w, cx, y;
+  if (modo !== "auto") {
+    // manual: tamaño natural (achicada si no entra), centrada en la cabeza; se acomoda con 🔧
+    w = Math.min(caja.w, 900);
+    cx = m.cabCx;
+    y = m.top;
+  } else if (tipo === "pelo") {
+    // proporciones medidas sobre las piezas humanas que ya calzan (ondas con vincha, pecas, delineado)
+    w = m.cabW * 1.77; // el pelo sobresale de la cabeza
+    cx = m.cabCx - m.cabW * 0.08;
+    y = m.top - m.cabH * 0.063;
+  } else if (tipo === "rostro") {
+    w = m.cabW * 1.03;
+    cx = m.cabCx;
+    y = m.top + 2;
+  } else if (tipo === "maquillaje") {
+    w = m.cabW * 0.63;
+    cx = m.cabCx + m.cabW * 0.14;
+    y = m.top + m.cabH * 0.56;
+  } else {
+    // armadura: de los hombros hacia abajo, con el ancho de los hombros
+    w = m.homW * 0.95;
+    cx = m.homCx;
+    y = m.homY;
+  }
+  const k = w / caja.w;
+  x.imageSmoothingEnabled = false; // pixel art: sin difuminar
+  x.drawImage(c, caja.x0, caja.y0, caja.w, caja.h, cx - (caja.w * k) / 2, y, caja.w * k, caja.h * k);
+  return L;
+}
+function miniatura(c, caja) {
+  const t = document.createElement("canvas"),
+    k = 96 / Math.max(caja.w, caja.h);
+  t.width = Math.max(1, Math.round(caja.w * k));
+  t.height = Math.max(1, Math.round(caja.h * k));
+  t.getContext("2d").drawImage(c, caja.x0, caja.y0, caja.w, caja.h, 0, 0, t.width, t.height);
+  return t.toDataURL("image/png");
+}
+/** Importa los archivos elegidos. tipoForzado = "" para adivinar. */
+async function importarMios(files, tipoForzado, modo) {
+  const b = raceBody() || body(),
+    info = $("misInfo");
+  for (const f of files) {
+    try {
+      info.textContent = "Cargando " + f.name + "…";
+      const c = await aCanvas(f),
+        caja = cajaAlfa(c);
+      if (!caja) throw new Error("la imagen está vacía o no tiene transparencia");
+      const tipo = tipoForzado || adivinarTipo(f.name, c, caja),
+        L = await aLienzo(c, caja, tipo, modo, b),
+        cajaL = cajaAlfa(L),
+        blob = await new Promise((ok) => L.toBlob(ok, "image/png")),
+        a = {
+          id: "mio_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          tipo,
+          nombre: f.name.replace(/\.[^.]+$/, "").slice(0, 30),
+          blob,
+          thumb: miniatura(L, cajaL),
+        };
+      await idbTx("readwrite", (st) => st.put(a));
+      a.url = URL.createObjectURL(blob);
+      misLista.push(a);
+      publicarMios();
+      // la dejamos puesta para verla enseguida
+      const s = sel();
+      if (tipo === "pelo") {
+        s.style = a.id;
+        s.color = "propio";
+      } else if (tipo === "rostro") s.face = a.id;
+      else if (tipo === "maquillaje") s.makeup[s.makeup.indexOf(null) >= 0 ? s.makeup.indexOf(null) : 2] = a.id;
+      else if (tipo === "armadura") s.armor = a.id;
+      info.textContent =
+        "✔ " + f.name + " → " + TIPOS[tipo] + (c.width === 1280 && c.height === 1984 ? " (ya venía en el lienzo)" : modo === "auto" ? " (acomodada automáticamente)" : " (manual: acomodala con 🔧)");
+      if (modo !== "auto") {
+        AJUSTE_MODO = true;
+        ajCapa = tipo === "pelo" ? "pelo:" + a.id : tipo === "rostro" ? "rostro" : tipo === "armadura" ? "arm:" + a.id : "maq:" + a.id;
+      }
+    } catch (e) {
+      info.textContent = "✖ " + f.name + ": " + e.message;
+    }
+  }
+  render();
+}
+async function borrarMio(id) {
+  await idbTx("readwrite", (st) => st.delete(id));
+  const a = misLista.find((x) => x.id === id);
+  if (a) URL.revokeObjectURL(a.url);
+  misLista = misLista.filter((x) => x.id !== id);
+  publicarMios();
+  render();
+}
+function buildMios() {
+  const g = $("misLista");
+  g.replaceChildren();
+  if (!misLista.length) g.innerHTML = '<p class="ajinfo">Todavía no cargaste nada.</p>';
+  misLista.forEach((a) => {
+    const row = document.createElement("div");
+    row.className = "mio";
+    row.innerHTML = '<img alt=""><span></span><button class="act">Borrar</button>';
+    row.querySelector("img").src = a.thumb;
+    row.querySelector("span").textContent = a.nombre + " · " + TIPOS[a.tipo];
+    row.querySelector("button").onclick = () => borrarMio(a.id);
+    g.append(row);
+  });
+}
+$("misArchivo").onchange = (e) => {
+  const fs = [...e.target.files];
+  e.target.value = "";
+  if (fs.length) importarMios(fs, $("misTipo").value, $("misModo").value);
+};
+cargarMios();
 render();
