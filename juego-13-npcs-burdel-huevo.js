@@ -1067,24 +1067,25 @@ const RESDESC = {
   gestor: "Intendenta · gestión",
   papiros: "Escriba · papiros",
 };
-/** Sprite de un edificio según su rol. */
+/**
+ * Sprites de las estructuras del campamento (carretas, tiendas y cabaña, arte pixel art).
+ * Clave = rol del edificio en el mapa. Para cambiar el arte de un lugar, reemplazá el archivo aquí.
+ */
+const CAMPSPR = {
+  bld_herreria: "assets/c399f6fd58955bf2.webp",
+  bld_mercado: "assets/0468b98f3a805a79.webp",
+  bld_burdel: "assets/978140c337ba22e8.webp",
+  bld_gremio: "assets/15ae1fc9e7936cc5.webp",
+  bld_biblioteca: "assets/30f31a964c0ff294.webp",
+  torre: "assets/45bfc2d46b337f93.webp",
+  casa: "assets/fd3507fba6fd6c36.webp",
+  taberna: "assets/6c751d8fb678d082.webp",
+};
+/** Sprite de un edificio según su rol (ya no se tiñe: cada lugar tiene su propio dibujo). */
 function bldSprite(role) {
-  const d = BLDG[role],
-    img = new Image(),
-    c = document.createElement("canvas");
-  c.width = d.w;
-  c.height = 640;
-  img.onload = () => {
-    const x = c.getContext("2d");
-    x.clearRect(0, 0, c.width, c.height);
-    x.drawImage(img, 0, 0);
-    x.globalCompositeOperation = "source-atop";
-    x.fillStyle = d.tint;
-    x.fillRect(0, 0, c.width, c.height);
-    x.globalCompositeOperation = "source-over";
-  };
-  img.src = BLD[d.base];
-  return c;
+  const img = new Image();
+  img.src = CAMPSPR[role] || BLD.casa;
+  return img;
 }
 function chatL(role) {
   const L = role === "margarett" ? MARGL : window.BGIRL && BGIRL[role];
@@ -1293,7 +1294,26 @@ function npcScene(npc, lead, key) {
 }
 
 /* ---- campamento: fondo de aldea/bosque (placeholder armado con recursos libres), fogata, edificios y ambiente ---- */
+/**
+ * Posiciones (columna, fila) de cada lugar del campamento.
+ * La pantalla es isométrica: (col - fila) mueve a izquierda/derecha y (col + fila) acerca a la cámara.
+ * Las estructuras están repartidas en anillo alrededor de la fogata (5,5), con espacio entre sí.
+ * Las personas de cada lugar viven dentro (ocultas) y su posición no se usa.
+ */
 const CAMPFIX = {
+    // Fondo (lejos de la cámara)
+    bld_gremio: [1, 3],
+    torre: [3, 0],
+    // Medio
+    casa: [0, 6],
+    bld_herreria: [6, 0],
+    // Cerca
+    bld_biblioteca: [2, 9],
+    bld_mercado: [8, 2],
+    // Frente
+    bld_burdel: [5, 8],
+    taberna: [8, 5],
+    // Personas (ocultas dentro de sus lugares)
     mercader: [3, 6],
     herrero: [7, 4],
     curandera: [5, 2],
@@ -1307,20 +1327,13 @@ const CAMPFIX = {
     conchita: [9, 8],
     ragkma: [8, 2],
     victida: [8, 6],
-    torre: [2, 3],
-    casa: [4, 1],
-    taberna: [0, 6],
-    bld_burdel: [7, 8],
-    bld_herreria: [7, 4],
-    bld_mercado: [3, 6],
-    bld_gremio: [2, 8],
-    bld_biblioteca: [9, 3],
     biblio: [9, 4],
   },
+  // Dónde aparecen los héroes al entrar (cerca de la fogata, en espacio libre).
   CAMPHERO = [
-    [4, 7],
-    [5, 8],
-    [4, 8],
+    [5, 6],
+    [6, 6],
+    [6, 5],
   ];
 /** Cambia el fondo del tablero al campamento. */
 function campBg() {
@@ -1333,7 +1346,7 @@ function campBg() {
   IM.bg = IM.bgCamp;
   const P = ctr(5, 5);
   fx.push(
-    { t: "campfire", c: 5, r: 5, x: P.x, y: P.y + 8, l: 1e9, a: 0 },
+    { t: "campfire", c: 5, r: 5, x: P.x, y: P.y + 8, l: 1e9, a: 0, sc: 0.55 },
     {
       t: "amb",
       l: 1e9,
@@ -1352,20 +1365,10 @@ function campBg() {
       })),
     },
   );
-  for (const [k, dx, dy] of [
-    ["casa", 26, -176],
-    ["taberna", -34, -196],
-  ]) {
-    const u = U.find((q) => q.role === k);
-    if (u) {
-      const p = ctr(u.c, u.r);
-      fx.push({ t: "smoke", x: p.x + dx, y: p.y + dy, l: 1e9, a: 0 });
-    }
-  }
 }
 function locSprite(key) {
   const i = new Image();
-  i.src = BLD[key];
+  i.src = CAMPSPR[key] || BLD[key];
   return i;
 }
 
@@ -1666,7 +1669,7 @@ function burdelScene(npc, lead) {
 }
 
 /** Fondo del campamento. */
-const CAMPBG = "assets/4d6fd7967a8473ce.jpg";
+const CAMPBG = "assets/e98b4a0acf869398.jpg";
 const BLD = {
   torre: "assets/406e04173afe268d.webp",
   casa: "assets/1ea38b264c4ed490.webp",

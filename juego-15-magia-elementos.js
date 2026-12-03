@@ -131,6 +131,7 @@ function drawElem(f, k, g) {
         f.y = P.y + 8;
       }
       g.translate(f.x, f.y);
+      if (f.sc) g.scale(f.sc, f.sc); // tamaño de la fogata (el campamento la usa más chica)
       g.globalAlpha = 1;
       g.fillStyle = "#2b1d12";
       for (const a of [-0.5, 0.5, 0]) {

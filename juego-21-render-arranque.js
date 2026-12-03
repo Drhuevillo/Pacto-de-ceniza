@@ -275,6 +275,19 @@ function drawU(u, now) {
     ivx = 1 - 0.006 * br,
     x = P.x + u.ox + u.shx,
     y = P.y + u.oy - u.lift;
+  // Edificios del campamento: se vuelven translúcidos si hay alguien detrás (para no perder de vista a los personajes).
+  if (SAFE && u.npc && (BLDG[u.role] || LOCS[u.role])) {
+    let target = 1;
+    for (const o of U) {
+      if (o === u || !o.alive || (o.npc && (BLDG[o.role] || LOCS[o.role]))) continue;
+      const Q = ctr(o.c, o.r);
+      if (Q.y < P.y + 16 && Math.abs(Q.x - P.x) < w * 0.5 && Q.y > P.y + 16 - h) {
+        target = 0.35;
+        break;
+      }
+    }
+    u._fade = (u._fade === undefined ? 1 : u._fade) + (target - (u._fade === undefined ? 1 : u._fade)) * 0.15;
+  }
   g.save();
   g.globalAlpha = u.alpha * (1 - Math.min(0.6, u.lift / 120));
   if (u === sel) {
@@ -298,6 +311,18 @@ function drawU(u, now) {
     mg = MG;
   }
   drawBeast(u, P, now);
+  // Silueta dorada de la estructura elegida o bajo el puntero (campamento).
+  if (isBld(u) && (u === campHot || now - (u._tap || 0) < 900)) {
+    const m = bldMask(im);
+    if (m) {
+      g.save();
+      g.imageSmoothingEnabled = false;
+      g.globalAlpha = 0.75 + 0.25 * Math.sin(now / 130);
+      for (const [ox, oy] of [[-3,0],[3,0],[0,-3],[0,3],[-2,-2],[2,-2],[-2,2],[2,2]])
+        g.drawImage(m.sil, x - w / 2 + ox, y + 16 - h + oy, w, h);
+      g.restore();
+    }
+  }
   if (u.pile) drawBones(P.x + u.ox, P.y + 16 + u.oy, u.alpha);
   else
     spr(
@@ -307,7 +332,7 @@ function drawU(u, now) {
       u.rot,
       u.scx * ivx,
       u.scy * iv,
-      u.alpha * (u.done && u.alive ? 0.55 : 1),
+      u.alpha * (u.done && u.alive ? 0.55 : 1) * (u._fade === undefined ? 1 : u._fade),
       u.tint && u.tint.c,
       u.tint && u.tint.a,
       u.pv,

@@ -1,5 +1,13 @@
 /* Lista de imágenes a precargar (generada automáticamente; no editar a mano). */
 window.__ASSETS = [
+  "assets/c399f6fd58955bf2.webp",
+  "assets/fd3507fba6fd6c36.webp",
+  "assets/978140c337ba22e8.webp",
+  "assets/15ae1fc9e7936cc5.webp",
+  "assets/45bfc2d46b337f93.webp",
+  "assets/0468b98f3a805a79.webp",
+  "assets/6c751d8fb678d082.webp",
+  "assets/30f31a964c0ff294.webp",
   "assets/eec401660cecd79f.webp",
   "assets/ac06bcc307841199.webp",
   "assets/e1f58edf0411cb4b.webp",
@@ -57,7 +65,7 @@ window.__ASSETS = [
   "assets/e04753c74feaf0bd.webp",
   "assets/fea63df3d0f054f9.webp",
   "assets/10c49006948eb7c0.webp",
-  "assets/4d6fd7967a8473ce.jpg",
+  "assets/e98b4a0acf869398.jpg",
   "assets/406e04173afe268d.webp",
   "assets/1ea38b264c4ed490.webp",
   "assets/e31d48a6b3366554.webp",

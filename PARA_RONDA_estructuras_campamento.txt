@@ -1,0 +1,6 @@
+ESTRUCTURAS DEL CAMPAMENTO - pedido de Kara para Ronda
+Por ahora uso recortes de las referencias (carretas, tiendas, cabaña). Para la versión final necesito un dibujo propio por lugar.
+Estilo: el de las referencias (pixel art, tiendas de cuero remendado, carretas de madera). PNG con fondo transparente, 3/4 isométrico, mirando a la derecha-abajo, sombra suave pegada abajo.
+Tamaño: ancho final en juego = 480-770 px. Tiendas ~500 px de ancho, carretas ~560, escenas grandes (herrería, curandera) ~760. Sin calaveras sueltas alrededor (si quiere, que sean parte del dibujo y no sueltas).
+Lista: 1 Herrería (carpa + yunque), 2 Casa de la curandera (carreta + toldo + hierbas), 3 Mercado (carreta con puesto, sacos y barriles), 4 Taberna (carreta-cocina con barriles y fogón), 5 Burdel (tienda grande con cortina roja), 6 Gremio (tienda de mando con banderas), 7 Biblioteca (tienda con estantes y pergaminos), 8 Torre vigía (torre de troncos baja o el árbol seco hueco con trapos).
+Cada uno en su propio PNG: camp_herreria.png, camp_curandera.png, camp_mercado.png, camp_taberna.png, camp_burdel.png, camp_gremio.png, camp_biblioteca.png, camp_torre.png.

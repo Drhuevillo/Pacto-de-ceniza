@@ -21,7 +21,7 @@ index.html            Página contenedora (cabecera + 2 pantallas en iframes)
 assets/                 imágenes (nombres con código: no renombrar)
 ```
 Los `.js` del juego comparten ámbito global: lo declarado en un archivo se puede usar en los siguientes.
-La parte `?v=91` de los enlaces fuerza al navegador a bajar la versión nueva (al actualizar, subí también
+La parte `?v=93` de los enlaces fuerza al navegador a bajar la versión nueva (al actualizar, subí también
 `index.html`, `creador.html` y `juego.html` con el número nuevo).
 
 ## Archivos del juego

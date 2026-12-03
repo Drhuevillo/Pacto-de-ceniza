@@ -1310,6 +1310,18 @@ function safeBindInput() {
   cv.addEventListener("pointerdown", (e) => {
     sd = { x: e.clientX, y: e.clientY };
   });
+  // Resalta la silueta de la estructura bajo el puntero (en PC).
+  cv.addEventListener("pointermove", (e) => {
+    if (!SAFE) {
+      campHot = null;
+      return;
+    }
+    const R = cv.getBoundingClientRect(),
+      px = (((e.clientX - R.left) * W) / R.width - W / 2) / camZ + W / 2,
+      py = (((e.clientY - R.top) * H) / R.height - H / 2) / camZ + H / 2;
+    campHot = unitAtPx(px, py, (u) => u.npc) || null;
+    cv.style.cursor = campHot ? "pointer" : "";
+  });
   cv.addEventListener("pointerup", async (ev) => {
     if (!SAFE || !sd || busy || camBusy || $("npcp") || $("vn") || $("safePick")) return;
     const d = Math.hypot(ev.clientX - sd.x, ev.clientY - sd.y);
@@ -1320,6 +1332,7 @@ function safeBindInput() {
       py = (((ev.clientY - R.top) * H) / R.height - H / 2) / camZ + H / 2;
     const npc = unitAtPx(px, py, (u) => u.npc);
     if (npc) {
+      npc._tap = performance.now(); // resalta la silueta un instante
       await safeTalk(npc);
       return;
     }
@@ -1420,6 +1433,7 @@ function beginSafe(chosen) {
   BENCH = [];
   U = chosen.slice();
   SAFE = true;
+  camA = 0; // el campamento siempre se ve sin rotar
   phase = "safe";
   busy = false;
   over = false;
@@ -1514,7 +1528,7 @@ function beginSafe(chosen) {
   if (!st) {
     st = document.createElement("style");
     st.id = "safeCss";
-    st.textContent = "body.safe #end,body.safe #cancel{display:none}";
+    st.textContent = "body.safe #end,body.safe #cancel,body.safe #rl,body.safe #rr{display:none}";
     document.head.append(st);
   }
   $("turn").textContent = "Campamento";

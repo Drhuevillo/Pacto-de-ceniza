@@ -13,7 +13,7 @@
 // ---------- cámara
 /** Gira la cámara. */
 async function rotate(dir) {
-  if (busy || camBusy) return;
+  if (busy || camBusy || SAFE) return; // en el campamento la cámara no gira
   camBusy = true;
   const f = camA,
     t = f + (dir * Math.PI) / 2;

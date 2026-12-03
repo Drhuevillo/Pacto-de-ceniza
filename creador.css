@@ -272,6 +272,7 @@ nav button[aria-current="true"] {
 }
 .elems {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin: 4px 0 10px;
 }
@@ -352,4 +353,16 @@ nav button[aria-current="true"] {
 }
 #claseInfo p {
   margin: 0 0 6px;
+}
+
+/* Personalidad y afinidad: botones que se acomodan en filas dentro de su columna
+   (antes se salían del ancho y quedaban tapados por el panel de información). */
+#persBox .elems .rc {
+  flex: 1 1 42%;
+  min-width: 0;
+  font-size: 12px;
+  padding: 6px 4px;
+}
+#persBox #gAff .rc {
+  flex: 1 1 28%;
 }

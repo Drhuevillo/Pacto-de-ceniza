@@ -322,10 +322,53 @@ function unitAtPx(px, py, allow = () => true) {
       im = IM[u.img],
       w = im.width * S,
       h = im.height * S;
-    if (px > P.x - w / 2 && px < P.x + w / 2 && py > P.y + 16 - h && py < P.y + 16) return u;
+    if (px > P.x - w / 2 && px < P.x + w / 2 && py > P.y + 16 - h && py < P.y + 16) {
+      // Las estructuras del campamento solo cuentan donde tienen dibujo (no en el aire vacío de su recuadro).
+      if (isBld(u)) {
+        const m = bldMask(im);
+        if (m && !bldSolid(m, (px - (P.x - w / 2)) / S, (py - (P.y + 16 - h)) / S)) continue;
+      }
+      return u;
+    }
   }
   return null;
 }
+/** ¿Es una estructura del campamento (tienda, carreta...)? */
+const isBld = (u) => SAFE && u.npc && (BLDG[u.role] || LOCS[u.role]);
+/** Máscara y silueta de un sprite de estructura (se calcula una vez por imagen). */
+const _bmask = new WeakMap();
+function bldMask(im) {
+  let m = _bmask.get(im);
+  if (m || !im.complete || !im.width) return m;
+  const c = document.createElement("canvas");
+  c.width = im.width;
+  c.height = im.height;
+  const x = c.getContext("2d");
+  x.drawImage(im, 0, 0);
+  const sil = document.createElement("canvas");
+  sil.width = im.width;
+  sil.height = im.height;
+  const y = sil.getContext("2d");
+  y.drawImage(im, 0, 0);
+  y.globalCompositeOperation = "source-in";
+  y.fillStyle = "#ffd75a";
+  y.fillRect(0, 0, sil.width, sil.height);
+  m = { data: x.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height, sil };
+  _bmask.set(im, m);
+  return m;
+}
+/** ¿Hay dibujo (alfa) en ese punto del sprite? Mira también un margen de 6 px para ser permisivo con el dedo. */
+function bldSolid(m, ix, iy) {
+  for (let dy = -6; dy <= 6; dy += 6)
+    for (let dx = -6; dx <= 6; dx += 6) {
+      const X = Math.round(ix + dx),
+        Y = Math.round(iy + dy);
+      if (X >= 0 && Y >= 0 && X < m.w && Y < m.h && m.data[(Y * m.w + X) * 4 + 3] > 40) return true;
+    }
+  return false;
+}
+/** Estructura bajo el puntero (para resaltar su silueta). */
+let campHot = null;
 const info = (u) => {
   panelU = u;
   inspectT = performance.now();

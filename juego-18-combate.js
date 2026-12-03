@@ -359,13 +359,19 @@ async function hit(t, dmg, crit, A, B, o) {
     burst(P.x, P.y - 20, "#eadfc4", 16, 160);
     if (t.hp <= 0) {
       t.hp = 0;
-      t.pile = false;
       t.perm = true;
       ring(P.x, P.y + 8, 110, "230,215,180", 6, 0.5);
       float(P.x, P.y - 90, "¡Destruida!", "#ff8a7a");
       $("log").textContent = t.name + " fue destruido para siempre.";
-      await sleep(500);
+      // La pila se desvanece (sigue dibujándose como pila mientras se apaga). Antes se apagaba
+      // `pile` sin bajar la transparencia y el sprite del personaje quedaba parado en pantalla.
+      await tween(500, (p) => {
+        t.alpha = 1 - p;
+      });
+      t.alpha = 0;
+      t.pile = false;
       t.alive = false;
+      Object.assign(t, HOME, { tint: null, shx: 0 });
     } else await sleep(120);
     return;
   }

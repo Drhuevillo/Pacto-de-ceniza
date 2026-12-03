@@ -635,7 +635,7 @@ function vnPlay(bgKey, A, B, lines, done, opts) {
     f.append(vnPortrait(u, cls[0] === "L" ? "r" : "l"));
     const y = document.createElement("div");
     y.className = "yw";
-    y.style.transform = "perspective(1100px) rotateY(" + (cls[0] === "L" ? VNYAW : -VNYAW) + "deg)";
+    // Los retratos se muestran derechos (se quitó el giro 3D "rotateY" que los deformaba).
     y.append(f);
     p.append(y);
     const fb = document.createElement("button");
