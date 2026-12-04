@@ -8,7 +8,7 @@
  * en los siguientes (y las funciones, en cualquiera una vez cargado todo).
  *
  * Declaraciones de este archivo:
- *   CK, unitSer, snapGame, svRead, svWrite, svDel, ckptTake, loadSnap, svDesc, SVCSS, svEl, svBtn, svLatest, titleShow, openSV
+ *   PACTO_VER, CK, unitSer, snapGame, svRead, svWrite, svDel, ckptTake, loadSnap, svDesc, SVCSS, svEl, svBtn, svLatest, titleShow, openSV
  * ============================================================================ */
 /** Punto de guardado y constantes de guardado (claves de localStorage). */
 let CK = null;
@@ -158,8 +158,20 @@ function svDesc(s) {
     new Date(s.ts).toLocaleString("es")
   );
 }
+/** Versión que se está jugando. Sale sola del "?v=NN" con el que se cargó ESTE archivo
+ *  (el mismo número que se sube en index.html, creador.html y juego.html en cada entrega),
+ *  así no hay que acordarse de cambiarla en otro lado. Si el navegador sirviera un juego
+ *  viejo desde la caché, acá se vería el número viejo. "?" = no se pudo leer. */
+const PACTO_VER = (function () {
+  try {
+    const m = /[?&]v=(\d+)/.exec(document.currentScript.src);
+    return m ? m[1] : "?";
+  } catch (e) {
+    return "?";
+  }
+})();
 const SVCSS =
-  '#ttl,#svui{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;color:#f3e6c4;-webkit-user-select:none;user-select:none}#ttl{z-index:99992;background:#0b0907}#svui{z-index:99997;background:rgba(0,0,0,.72)}#ttl .bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(3px) brightness(.38) saturate(1.1)}#ttl .bg:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 30%,#000 100%)}.svbox{position:relative;max-width:min(94vw,560px);width:100%;max-height:92vh;overflow:auto;padding:18px;border:2px solid #d9a441;border-radius:10px;background:rgba(18,13,9,.9);box-shadow:0 0 40px #000;text-align:center}.svbox h1{margin:4px 0 2px;font-size:clamp(26px,6vw,46px);letter-spacing:3px;color:#d9a441;text-shadow:0 0 18px rgba(217,164,65,.45),2px 2px 0 #000}.svbox h2{margin:0 0 10px;font-size:18px;color:#d9a441}.svbox .sub{margin:0 0 16px;font-size:13px;opacity:.75;letter-spacing:2px}.svbox button{display:block;width:100%;margin:8px 0;padding:11px 14px;font:bold 15px Georgia,serif;color:#f3e6c4;background:#2a1d12;border:2px solid #8a6a2a;border-radius:6px;cursor:pointer}.svbox button:hover:not(:disabled){background:#3b2916;border-color:#f0d58c}.svbox button:disabled{opacity:.4;cursor:default}.svbox .row{display:flex;gap:6px;align-items:center;margin:8px 0;padding:8px;border:1px solid #5a4520;border-radius:6px;background:rgba(0,0,0,.35);text-align:left}.svbox .row .t{flex:1 1 auto;font-size:12px;line-height:1.35}.svbox .row b{display:block;font-size:13px;color:#f0d58c}.svbox .row button{width:auto;margin:0;padding:6px 9px;font-size:12px}.svbox .msg{min-height:18px;font-size:12px;color:#f0d58c;margin:6px 0}.svbox .sm{font-size:11px;opacity:.7;margin-top:8px}';
+  '#ttl,#svui{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;color:#f3e6c4;-webkit-user-select:none;user-select:none}#ttl{z-index:99992;background:#0b0907}#svui{z-index:99997;background:rgba(0,0,0,.72)}#ttl .bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(3px) brightness(.38) saturate(1.1)}#ttl .bg:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 30%,#000 100%)}.svbox{position:relative;max-width:min(94vw,560px);width:100%;max-height:92vh;overflow:auto;padding:18px;border:2px solid #d9a441;border-radius:10px;background:rgba(18,13,9,.9);box-shadow:0 0 40px #000;text-align:center}.svbox h1{margin:4px 0 2px;font-size:clamp(26px,6vw,46px);letter-spacing:3px;color:#d9a441;text-shadow:0 0 18px rgba(217,164,65,.45),2px 2px 0 #000}.svbox h2{margin:0 0 10px;font-size:18px;color:#d9a441}.svbox .sub{margin:0 0 16px;font-size:13px;opacity:.75;letter-spacing:2px}.svbox button{display:block;width:100%;margin:8px 0;padding:11px 14px;font:bold 15px Georgia,serif;color:#f3e6c4;background:#2a1d12;border:2px solid #8a6a2a;border-radius:6px;cursor:pointer}.svbox button:hover:not(:disabled){background:#3b2916;border-color:#f0d58c}.svbox button:disabled{opacity:.4;cursor:default}.svbox .row{display:flex;gap:6px;align-items:center;margin:8px 0;padding:8px;border:1px solid #5a4520;border-radius:6px;background:rgba(0,0,0,.35);text-align:left}.svbox .row .t{flex:1 1 auto;font-size:12px;line-height:1.35}.svbox .row b{display:block;font-size:13px;color:#f0d58c}.svbox .row button{width:auto;margin:0;padding:6px 9px;font-size:12px}.svbox .msg{min-height:18px;font-size:12px;color:#f0d58c;margin:6px 0}.svbox .sm{font-size:11px;opacity:.7;margin-top:8px}.svbox .ver{font-size:11px;letter-spacing:2px;opacity:.55;margin:10px 0 0}';
 function svEl(t, c, x) {
   const e = document.createElement(t);
   if (c) e.className = c;
@@ -227,6 +239,7 @@ function titleShow() {
     svBtn("Cargar partida", () => openSV("title")),
   );
   bx.append(svEl("p", "sm", "El juego guarda solo al empezar cada ronda."));
+  bx.append(svEl("p", "ver", "VERSIÓN " + PACTO_VER));
   o.append(bx);
   document.body.append(o);
 }
