@@ -34,7 +34,13 @@ window.addEventListener("message", (e) => {
   if (e.source === cr.contentWindow && e.data && e.data.type === "CUSTOM_CHARACTER_READY") {
     try {
       localStorage.setItem("custom_tactical_character", JSON.stringify(e.data.character));
-    } catch (_) {}
+    } catch (_) {
+      // v102: si no entra (memoria llena), se guarda sin las variantes de Petra ni los efectos
+      try {
+        const c = Object.assign({}, e.data.character, { pngPetras: null, pngFx: null });
+        localStorage.setItem("custom_tactical_character", JSON.stringify(c));
+      } catch (__) {}
+    }
     skipOn();
     gm.contentWindow.location.reload();
     showGame();

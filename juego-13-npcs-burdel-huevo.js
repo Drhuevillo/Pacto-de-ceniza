@@ -1252,6 +1252,8 @@ function npcScene(npc, lead, key) {
     packLines(role, first, lead, false) || (first ? V.intro(lead) : V.hi(lead).concat(chatL(role))),
     (sc) => {
       NSC = sc;
+      sc.npc = npc; // v101: el diálogo libre necesita saber quién habla con quién
+      sc.lead = lead;
       sc.react = (k) => {
         const a = V[k] || V.ok;
         sc.say(a[ri(0, a.length - 1)], "bob");

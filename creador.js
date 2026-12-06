@@ -8,7 +8,7 @@ const BODIES = [
     {
       id: "estandar",
       name: "Estándar",
-      src: "assets/235ec7ca8309c640.webp",
+      src: "assets/44133b6a8cf14583.webp",
       thumb: "assets/ee5e1bad7acaa877.webp",
       faces: [
         {
@@ -279,9 +279,8 @@ const RACES = [
     m: { hp: 2, def: 1 },
     x: "",
     pa: "Piel Petra",
-    pd: "Cambia de elemento al usar una Petra. Sin Petra es neutro (blanco, sin elemento, prejuicio 0 con todos).",
-    ok: false,
-    why: "Todavía no existen las Petras.",
+    pd: "Empieza con la Petra que elijas y toma su elemento: sus ataques lo usan, resiste ese elemento y cambia de aspecto. Más Petras se consiguen como botín, en la tienda o en la historia, y se cambian entre peleas. Todas las Petravaranus pueden envenenar (10 %); con la Petra de veneno, +10 % y ataques venenosos.",
+    ok: true,
     rel: "Con Petra de Fuego, Hielo o Rayo lo tratan como el Elemental de ese elemento.",
   },
 ];
@@ -327,29 +326,28 @@ const RACES = [
 const TINTE = {
   // cuerpo (src) → máscara de piel y de ojos (los ojos de las razas vienen en el cuerpo)
   piel: {
-    "assets/235ec7ca8309c640.webp": "assets/8df299cb2ef3628d.webp",
-    "assets/28231c1ceb1dc6c1.webp": "assets/9c26c650f44456d7.webp",
-    "assets/debbba5b008f7294.webp": "assets/60996ca2b0215154.webp",
-    "assets/a2c49fe772830458.webp": "assets/68e7cff144f2bb40.webp",
-    "assets/b1d170dc509a8872.webp": "assets/fee1d1f4c0206ed8.webp",
-    "assets/0494ccfd2d123893.webp": "assets/fee1d1f4c0206ed8.webp",
-    "assets/5fb32f31fdcfdd93.webp": "assets/33b2d043c8bbfaae.webp",
-    "assets/32f4acd54818b621.webp": "assets/d7433962bfc8c436.webp",
-    "assets/a6a4c55ea259342a.webp": "assets/4b0cdbcb82870d47.webp",
-    "assets/76b8e10503b90112.webp": "assets/e3b58ee936c738fe.webp",
-    "assets/d35544a7da5cbf03.webp": "assets/881fe2cf50bee0e7.webp",
+    "assets/44133b6a8cf14583.webp": "assets/2cf24546939ec38b.webp",
+    "assets/edcda09d1891c5d0.webp": "assets/ec417cc39aecb578.webp",
+    "assets/323cf7cc16336b8f.webp": "assets/ecf785d05bb32f5e.webp",
+    "assets/f050afe5d8c38f23.webp": "assets/4839f2fb43ed9ccd.webp",
+    "assets/79069f013fa785f3.webp": "assets/b72f93f55723ce06.webp",
+    "assets/48d4207cd24ff896.webp": "assets/b72f93f55723ce06.webp",
+    "assets/577882b0741323c3.webp": "assets/b72f93f55723ce06.webp",
+    "assets/93dce9078a5359da.webp": "assets/87b7fb7b5007b9af.webp",
+    "assets/99819e5d43fd6c5d.webp": "assets/5ae2645264eee5b2.webp",
+    "assets/10aa8eb42154a765.webp": "assets/f7b4ed7fcfa22b4f.webp",
+    "assets/7f1e1423cc1536c0.webp": "assets/838ce790f68658ec.webp",
   },
   ojosCuerpo: {
-    "assets/28231c1ceb1dc6c1.webp": "assets/3c18f0742c880da6.webp",
-    "assets/debbba5b008f7294.webp": "assets/745ca73f41c1eb7d.webp",
-    "assets/a2c49fe772830458.webp": "assets/e8c1f35982430e00.webp",
-    "assets/b1d170dc509a8872.webp": "assets/8aceb1ae12660727.webp",
-    "assets/0494ccfd2d123893.webp": "assets/8aceb1ae12660727.webp",
-    "assets/5fb32f31fdcfdd93.webp": "assets/c8736cf493d5b310.webp",
-    "assets/32f4acd54818b621.webp": "assets/073601da1f4981d3.webp",
-    "assets/a6a4c55ea259342a.webp": "assets/1de7e71e27a1e14d.webp",
-    "assets/76b8e10503b90112.webp": "assets/2b66942f0fcd4261.webp",
-    "assets/d35544a7da5cbf03.webp": "assets/1d5817f5fb3b8fe0.webp",
+    "assets/edcda09d1891c5d0.webp": "assets/21d4a29ef007a75d.webp",
+    "assets/323cf7cc16336b8f.webp": "assets/2095a60fbbcdffd8.webp",
+    "assets/f050afe5d8c38f23.webp": "assets/d5c92f840e60af80.webp",
+    "assets/79069f013fa785f3.webp": "assets/1a1a42033e8da9bb.webp",
+    "assets/48d4207cd24ff896.webp": "assets/1a1a42033e8da9bb.webp",
+    "assets/577882b0741323c3.webp": "assets/1a1a42033e8da9bb.webp",
+    "assets/93dce9078a5359da.webp": "assets/b3bc3f9c4ae486bb.webp",
+    "assets/10aa8eb42154a765.webp": "assets/2b66942f0fcd4261.webp",
+    "assets/7f1e1423cc1536c0.webp": "assets/fdc2c606f552fd4e.webp",
   },
   // rostro humano (id) → [máscara de piel de la cara, máscara de iris]
   rostro: {
@@ -513,39 +511,39 @@ const PELO_ELFA = {
   };
 const SUBRAZAS = {
   elfo: [
-    { id: "elfa", n: "Elfa", src: "assets/28231c1ceb1dc6c1.webp", hair: [PELO_ELFA] },
-    { id: "elfa_clara", n: "Elfa clara", src: "assets/debbba5b008f7294.webp", hair: [PELO_ELFA] },
-    { id: "elfa_afro", n: "Elfa afro", src: "assets/a2c49fe772830458.webp", hair: [PELO_ELFA] },
+    { id: "elfa", n: "Elfa", src: "assets/edcda09d1891c5d0.webp", hair: [PELO_ELFA] },
+    { id: "elfa_clara", n: "Elfa clara", src: "assets/323cf7cc16336b8f.webp", hair: [PELO_ELFA] },
+    { id: "elfa_afro", n: "Elfa afro", src: "assets/f050afe5d8c38f23.webp", hair: [PELO_ELFA] },
     {
       id: "drow",
       n: "Drow (elfa oscura)",
       el: "oscuridad",
       tonos: [
-        { id: "violeta", n: "Violeta", src: "assets/b1d170dc509a8872.webp" },
-        { id: "azul", n: "Azul", src: "assets/0494ccfd2d123893.webp" },
-        { id: "gris", n: "Gris", src: "assets/5fb32f31fdcfdd93.webp" },
+        { id: "violeta", n: "Violeta", src: "assets/79069f013fa785f3.webp" },
+        { id: "azul", n: "Azul", src: "assets/48d4207cd24ff896.webp" },
+        { id: "gris", n: "Gris", src: "assets/577882b0741323c3.webp" },
       ],
       hair: [PELO_ELFA],
     },
   ],
-  enano: [{ id: "enana", n: "Enana", src: "assets/76b8e10503b90112.webp" }],
-  demonio: [{ id: "demonia", n: "Demonia", src: "assets/d35544a7da5cbf03.webp" }],
-  orco: [{ id: "orca", n: "Orca", src: "assets/32f4acd54818b621.webp" }],
-  goblin: [{ id: "goblin", n: "Goblin", src: "assets/a6a4c55ea259342a.webp", hair: [PELO_GOBLIN] }],
-  esqueleto: [{ id: "esqueleto", n: "Esqueleto", src: "assets/fd4892028b6836a6.webp" }],
+  enano: [{ id: "enana", n: "Enana", src: "assets/10aa8eb42154a765.webp" }],
+  demonio: [{ id: "demonia", n: "Demonia", src: "assets/7f1e1423cc1536c0.webp" }],
+  orco: [{ id: "orca", n: "Orca", src: "assets/93dce9078a5359da.webp" }],
+  goblin: [{ id: "goblin", n: "Goblin", src: "assets/99819e5d43fd6c5d.webp" /* v102: el pelo rojo viejo no calza en la Goblin nueva (otras proporciones): vuelve cuando el creador haga el suyo */ }],
+  esqueleto: [{ id: "esqueleto", n: "Esqueleto", src: "assets/0aad7de735ffc4ce.webp" }],
   elemental: [
-    { id: "elem_fuego", n: "Fuego", el: "fuego", src: "assets/dceb3c3fd7c9f30c.webp", fx: ["assets/c950e3ae0e943174.webp"] },
-    { id: "elem_hielo", n: "Hielo", el: "hielo", src: "assets/51dd3682a644fecb.webp" },
-    { id: "elem_rayo", n: "Rayo", el: "rayo", src: "assets/e7fb95f7c149dbeb.webp", fx: ["assets/bbf4fad05ce82d31.webp"] },
+    { id: "elem_fuego", n: "Fuego", el: "fuego", src: "assets/663f3c1a17cbf7b0.webp", fx: ["assets/c950e3ae0e943174.webp"] },
+    { id: "elem_hielo", n: "Hielo", el: "hielo", src: "assets/95bbfa60686c2b0c.webp" },
+    { id: "elem_rayo", n: "Rayo", el: "rayo", src: "assets/abae25e994fd6604.webp", fx: ["assets/bbf4fad05ce82d31.webp"] },
   ],
   pez: [
-    { id: "pez_triton", n: "Tritón", src: "assets/b11344d1eaacebf3.webp" },
-    { id: "pez_langosta", n: "Langosta", src: "assets/b26c46341dcb9e91.webp" },
+    { id: "pez_triton", n: "Tritón", src: "assets/3a3b3e75a2801558.webp" },
+    { id: "pez_langosta", n: "Langosta", src: "assets/03440069cf75e6bc.webp" },
     // v100: Dragona marina (versión final del creador). Más alta y mucho más ancha: cada especie tiene su tamaño.
-    { id: "pez_dragona", n: "Dragona marina", src: "assets/3be1cecf5e857350.webp" },
+    { id: "pez_dragona", n: "Dragona marina", src: "assets/5d835b19be805b37.webp" },
   ],
-  // Petravaranus: nace NEUTRA. El desplegable "Ver con Petra" es solo una vista previa;
-  // el personaje (y su sprite en combate) es siempre el neutro hasta que equipe una Petra.
+  // Petravaranus (v102, decisión del creador): elige con qué Petra empieza (obligatorio).
+  // El cuerpo neutro queda como base de los ajustes; el dibujo es el de la Petra elegida.
   petra: [
     {
       id: "petra",
@@ -554,11 +552,11 @@ const SUBRAZAS = {
       src: "assets/e6f1e034eb369bc3.webp",
       soloRaza: true, // sin rostros, peinados ni maquillaje humanos por ahora
       vistas: [
-        { id: "fuego", n: "Petra de fuego", src: "assets/d0f205a1c5b9fdcb.webp" },
-        { id: "hielo", n: "Petra de hielo", src: "assets/c5ff8f6d6fb471d2.webp" },
-        { id: "rayo", n: "Petra de rayo", src: "assets/61a73c03b54b5b9f.webp" },
-        { id: "veneno", n: "Petra de veneno", src: "assets/0fe539f01e9c7424.webp" },
-        { id: "oscuridad", n: "Petra oscura", src: "assets/a2d047a5308b45e4.webp" },
+        { id: "fuego", n: "Petra de fuego", src: "assets/e82ec53bc9d9cc8c.webp" },
+        { id: "hielo", n: "Petra de hielo", src: "assets/b8dae5497118b848.webp" },
+        { id: "rayo", n: "Petra de rayo", src: "assets/0a3d4b15b6559342.webp" },
+        { id: "veneno", n: "Petra de veneno", src: "assets/87eb2ccab2cf3ba2.webp" },
+        { id: "oscuridad", n: "Petra oscura", src: "assets/ad1189f45f452ea6.webp" },
       ],
     },
   ],
@@ -659,6 +657,12 @@ function aj(bodyId, layer) {
     a = AJ_LOCAL[k] || AJ_FILE[k] || {};
   return { dx: a.dx || 0, dy: a.dy || 0, s: a.s || 1, f: !!a.f, r: a.r || 0 };
 }
+/** v102 (bases en bikini de Ronda, 05/12): las cabezas nuevas quedaron corridas respecto de las viejas.
+ *  Para que pelos, rostros, maquillajes, efectos y "Mis assets" (hechos sobre los cuerpos viejos) sigan
+ *  calzando, se corren lo mismo que la cabeza. El cuerpo y las armaduras (hechas sobre la base nueva) no.
+ *  Medido por comparación de la cabeza vieja con la nueva. La Goblin cambió de proporciones: sin corrimiento
+ *  (su pelo rojo hay que rehacerlo). */
+const CAPAS_OFF = { estandar: [-50, 1], r_elfa: [-3, 2], r_elfa_clara: [-10, 3], r_elfa_afro: [5, 3], r_drow_violeta: [-7, 2], r_drow_azul: [-7, 2], r_drow_gris: [-6, 10], r_enana: [0, 0], r_demonia: [-24, 1], r_orca: [19, 9], r_esqueleto: [3, 1], r_elem_fuego: [-9, -2], r_elem_hielo: [-23, 1], r_elem_rayo: [-15, 1], r_pez_triton: [123, 2], r_pez_dragona: [-13, 0], r_pez_langosta: [-2, 2] };
 /** Punto fijo al escalar y rotar: el cuerpo desde los pies, la armadura desde el torso, el resto desde la cabeza. */
 const AJ_PIVOT = { cuerpo: [534, 1945], arm: [534, 800], otro: [534, 300] };
 /** Dibuja una capa en un contexto de 1280×1984 (ox = margen extra a la izquierda). */
@@ -666,7 +670,8 @@ function drawLayer(c, im, l, bodyId, ox) {
   const a = aj(bodyId, l.key),
     [px, py] = l.key === "cuerpo" ? AJ_PIVOT.cuerpo : l.key.startsWith("arm:") ? AJ_PIVOT.arm : AJ_PIVOT.otro;
   c.save();
-  c.translate(ox + (l.x || 0) + a.dx + px, (l.y || 0) + a.dy + py);
+  const co = l.key !== "cuerpo" && !l.key.startsWith("arm:") ? CAPAS_OFF[bodyId] || [0, 0] : [0, 0];
+  c.translate(ox + (l.x || 0) + a.dx + px + co[0], (l.y || 0) + a.dy + py + co[1]);
   if (a.r) c.rotate((a.r * Math.PI) / 180);
   c.scale(a.s * (a.f ? -1 : 1), a.s);
   c.drawImage(im, -px, -py);
@@ -828,16 +833,26 @@ const finalStats = () => {
 const MIOS = { pelo: [], rostro: [], maquillaje: [], armadura: [] };
 /** Armaduras oficiales del creador (vacía por ahora: cuando estén, se agregan acá con
  *  { id, name, src, thumb } en el lienzo 1280×1984, igual que el resto de las capas). */
-const ARMADURAS = [];
+const ARMADURAS = [
+  // v102: armadura cerrada de la Tanque, recortada a mano por el creador sobre la base de la Demonia.
+  // Solo en los cuerpos donde calza sin dejar brazos dobles (el resto la recorta el creador a mano).
+  {
+    id: "tanque_cerrada",
+    name: "Armadura de Tanque (cerrada)",
+    src: "assets/88814ce6761e7108.webp",
+    thumb: "assets/5cd39d2a1db33219.webp",
+    cuerpos: ["estandar", "r_demonia"],
+  },
+];
 /** ARMADURA POR CLASE (v100, decisión del creador): al elegir la clase, el personaje se pone su
  *  armadura. Hoy está VACÍO a propósito: falta el cuerpo base sin ropa y las armaduras que calcen.
  *  Para activarla: agregar la armadura a ARMADURAS y poner acá  clase: "id_de_la_armadura".
  *  Ej.: arquera: "armadura_arquera". Las clases sin entrada no cambian la armadura elegida. */
-const ARMADURA_CLASE = {};
+const ARMADURA_CLASE = { tanque: "tanque_cerrada" };
 const FC = (b) => (b.supports.rostros ? b.faces.concat(MIOS.rostro) : []),
   HR = (b) => (b.supports.cabello ? b.hair.concat(MIOS.pelo) : []),
   MK = (b) => (b.supports.maquillaje_slots > 0 ? b.makeup.concat(MIOS.maquillaje) : []),
-  AR = () => ARMADURAS.concat(MIOS.armadura);
+  AR = (b) => ARMADURAS.filter((a) => !a.cuerpos || !b || a.cuerpos.includes(b.id)).concat(MIOS.armadura);
 const blank = (b) => ({
   face: b.faces[0]?.id || null,
   style: b.pelo0 !== undefined ? b.pelo0 : b.hair[0]?.id || "ninguno", // razas: su propio pelo o calva
@@ -1060,7 +1075,7 @@ function layersOf(b, s) {
         L.push({ src: m.src, y: 0, key: "maq:" + id, tints: T && T.piel && C.piel ? [{ mask: T.piel, hex: C.piel }] : [] });
     });
   }
-  const ar = part(AR(), s.armor); // armadura: encima del cuerpo y el maquillaje, debajo del pelo
+  const ar = part(AR(b), s.armor); // armadura: encima del cuerpo y el maquillaje, debajo del pelo
   if (ar) L.push({ src: ar.src, y: 0, key: "arm:" + ar.id });
   if (b.supports.cabello) {
     const h = HR(b).find((x) => x.id === s.style),
@@ -1119,20 +1134,21 @@ function buildRace() {
   {
     const L = SUBRAZAS[r.id],
       sb = subOf(),
-      vistas = sb && sb.vistas; // Petravaranus: el desplegable es "Ver con Petra" (solo vista previa)
+      vistas = sb && sb.vistas; // Petravaranus: el desplegable es "Petra inicial" (obligatoria)
+    if (vistas && !vistas.some((v) => v.id === state.vistaPetra)) state.vistaPetra = vistas[0].id;
     $("subBox").hidden = !vistas && (!L || L.length < 2);
     const se = $("selSub");
     se.replaceChildren();
-    const opts = vistas ? [{ id: "", n: "Neutra (así se juega)" }].concat(vistas) : L || [];
+    const opts = vistas ? vistas : L || [];
     opts.forEach((x) => {
       const o = document.createElement("option");
       o.value = x.id;
       o.textContent = x.n;
-      o.selected = vistas ? x.id === (state.vistaPetra || "") : sb && x.id === sb.id;
+      o.selected = vistas ? x.id === state.vistaPetra : sb && x.id === sb.id;
       se.append(o);
     });
     se.onchange = () => {
-      if (vistas) state.vistaPetra = se.value || null;
+      if (vistas) state.vistaPetra = se.value || vistas[0].id;
       else {
         state.sub = Object.assign({}, state.sub, { [r.id]: se.value });
         const n = subOf();
@@ -1140,7 +1156,7 @@ function buildRace() {
       }
       render();
     };
-    $("subTitle").textContent = vistas ? "Ver con Petra (solo vista previa)" : r.id === "elemental" ? "Elemento" : "Subraza";
+    $("subTitle").textContent = vistas ? "Petra inicial" : r.id === "elemental" ? "Elemento" : "Subraza";
     const tg = $("gTono");
     tg.replaceChildren();
     tg.hidden = !(sb && sb.tonos);
@@ -1158,7 +1174,7 @@ function buildRace() {
       });
     $("subDif").innerHTML =
       vistas
-        ? '<span class="pend">La Petravaranus empieza neutra. En combate se ve neutra hasta que equipe una Petra.</span>'
+        ? '<span class="pend">Empieza con esta Petra. Las demás se consiguen jugando y se cambian entre peleas.</span>'
         : L && L.length > 1
         ? '<span class="pend">⏳ Diferencias de la subraza: pendientes (las define el creador). Por ahora solo cambia el aspecto.</span>'
         : "";
@@ -1426,27 +1442,29 @@ function render() {
 /** Alto del cuerpo humano de referencia en el lienzo (de la coronilla y≈46 a los pies y=1945). */
 const HUMANO_H = 1899,
   HUMANO_W = 891; // ancho del cuerpo Estándar sin pelo (+ margen), para escalar igual a todas las razas
-/** Junta las capas en una imagen recortada (la que usa el juego). Devuelve { png, refH }. */
+/** Junta las capas en imágenes recortadas (las que usa el juego).
+ *  v102: todas las variantes salen con el MISMO recorte y la misma escala, para poder cambiarlas en combate:
+ *   png      el personaje (sin las capas de efecto si las tiene)
+ *   fx       solo las capas de efecto (llamas, chispas), para animarlas encima en combate
+ *   petras   { fuego, hielo, rayo, veneno, oscuridad }: la Petravaranus con cada Petra
+ *  Devuelve { png, fx, petras, refH }. */
 function compose() {
-  let b = eff(),
+  const b = eff(),
     s = sel(),
-    M = 300, // margen a los costados: la cola de la Petravaranus sale del lienzo
-    c = document.createElement("canvas");
-  c.width = 1280 + 2 * M;
-  c.height = 1984;
-  let x = c.getContext("2d");
-  x.imageSmoothingEnabled = false;
-  let layers = layersOf(b, s);
-  return Promise.all(
-    layers.map((l) => layerReady(l).then((im) => ({ im, l }))),
-  ).then((ls) => {
-    for (let q of ls) drawLayer(x, q.im, q.l, b.id, M);
-    let raw = x.getImageData(0, 0, c.width, c.height),
-      d = raw.data,
-      minX = c.width,
-      minY = c.height,
-      maxX = 0,
-      maxY = 0;
+    M = 300; // margen a los costados: la cola de la Petravaranus sale del lienzo
+  const pintar = (layers) =>
+    Promise.all(layers.map((l) => layerReady(l).then((im) => ({ im, l })))).then((ls) => {
+      const c = document.createElement("canvas");
+      c.width = 1280 + 2 * M;
+      c.height = 1984;
+      const x = c.getContext("2d");
+      x.imageSmoothingEnabled = false;
+      for (const q of ls) drawLayer(x, q.im, q.l, b.id, M);
+      return c;
+    });
+  const caja = (c) => {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let minX = c.width, minY = c.height, maxX = 0, maxY = 0;
     for (let y = 0; y < c.height; y += 2)
       for (let xx = 0; xx < c.width; xx += 2)
         if (d[(y * c.width + xx) * 4 + 3] > 8) {
@@ -1455,23 +1473,58 @@ function compose() {
           if (xx > maxX) maxX = xx;
           if (y > maxY) maxY = y;
         }
-    let pad = 10;
-    minX = Math.max(0, minX - pad);
-    minY = Math.max(0, minY - pad);
-    maxX = Math.min(c.width, maxX + pad);
-    maxY = Math.min(c.height, maxY + pad);
-    let w = maxX - minX,
-      h = maxY - minY,
-      out = document.createElement("canvas");
+    return maxX >= minX ? { minX, minY, maxX, maxY } : null;
+  };
+  const todas = layersOf(b, s),
+    sinFx = todas.filter((l) => !String(l.key).startsWith("fx:")),
+    soloFx = todas.filter((l) => String(l.key).startsWith("fx:"));
+  // variantes de Petra (mismo cuerpo, otro dibujo)
+  const sb = subOf(),
+    vistas = state.sex !== "m" && sb && sb.vistas ? sb.vistas : [],
+    guardada = state.vistaPetra,
+    capasPetra = vistas.map((v) => {
+      state.vistaPetra = v.id;
+      const bv = raceBody(true);
+      return [v.id, layersOf(bv, s)];
+    });
+  state.vistaPetra = guardada;
+  const principal = vistas.length ? (capasPetra.find((x) => x[0] === guardada) || capasPetra[0])[1] : sinFx;
+  return Promise.all([pintar(principal), soloFx.length ? pintar(soloFx) : null, ...capasPetra.map((x) => pintar(x[1]))]).then(([cBase, cFx, ...cPetras]) => {
+    // un solo recorte para todas: la unión de sus cajas
+    let U = null;
+    for (const c of [cBase, cFx, ...cPetras]) {
+      const k = c && caja(c);
+      if (!k) continue;
+      U = U ? { minX: Math.min(U.minX, k.minX), minY: Math.min(U.minY, k.minY), maxX: Math.max(U.maxX, k.maxX), maxY: Math.max(U.maxY, k.maxY) } : k;
+    }
+    if (!U) U = { minX: 0, minY: 0, maxX: cBase.width, maxY: cBase.height };
+    const pad = 10,
+      minX = Math.max(0, U.minX - pad),
+      minY = Math.max(0, U.minY - pad),
+      maxX = Math.min(cBase.width, U.maxX + pad),
+      maxY = Math.min(cBase.height, U.maxY + pad),
+      w = maxX - minX,
+      h = maxY - minY;
     // Humana: igual que antes (ancho fijo de 160). Razas con arte propio: misma escala que la humana,
     // así la Goblin sale petisa y la Orca grandota; refH le dice al juego cuánto mide una humana.
     const k = b.race ? 160 / HUMANO_W : 160 / w;
-    out.width = Math.round(w * k);
-    out.height = Math.round(h * k);
-    let o = out.getContext("2d");
-    o.imageSmoothingEnabled = true;
-    o.drawImage(c, minX, minY, w, h, 0, 0, out.width, out.height);
-    return { png: out.toDataURL("image/png"), refH: b.race ? Math.round(HUMANO_H * k) : null };
+    const salida = (c) => {
+      const out = document.createElement("canvas");
+      out.width = Math.round(w * k);
+      out.height = Math.round(h * k);
+      const o = out.getContext("2d");
+      o.imageSmoothingEnabled = true;
+      o.drawImage(c, minX, minY, w, h, 0, 0, out.width, out.height);
+      return out.toDataURL("image/png");
+    };
+    const petras = {};
+    capasPetra.forEach((x, i) => (petras[x[0]] = salida(cPetras[i])));
+    return {
+      png: salida(cBase),
+      fx: cFx ? salida(cFx) : null,
+      petras: capasPetra.length ? petras : null,
+      refH: b.race ? Math.round(HUMANO_H * k) : null,
+    };
   });
 }
 $("ok").onclick = async () => {
@@ -1497,7 +1550,10 @@ $("ok").onclick = async () => {
         race: state.race,
         sub: sb ? sb.id : null,
         tono: sb && sb.tonos ? state.tono || sb.tonos[0].id : null,
-        petra: sb && sb.petra ? sb.petra : null,
+        petra: sb && sb.vistas ? state.vistaPetra || sb.vistas[0].id : null, // v102: Petra inicial elegida (obligatoria)
+        pngPetras: made.petras, // v102: la Petravaranus con cada Petra (mismo recorte), para cambiarla en el juego
+        pngFx: made.fx, // v102: capas de efecto aparte (llamas, chispas) para animarlas en combate
+        fxTipo: sb && /^elem_/.test(sb.id) ? { elem_fuego: "llamas", elem_rayo: "chispas", elem_hielo: "vapor" }[sb.id] : null,
         refH: made.refH,
         element: state.race === "elemental" || state.cls === "mago" ? state.element : null,
         pers: state.pers,
@@ -1505,7 +1561,12 @@ $("ok").onclick = async () => {
         stats: finalStats(),
       };
     localStorage.setItem("pj_apariencia_manifest_v1", JSON.stringify(state));
-    localStorage.setItem("custom_tactical_character", JSON.stringify(character));
+    try {
+      localStorage.setItem("custom_tactical_character", JSON.stringify(character));
+    } catch (e) {
+      // v102: si no entra (memoria llena), sin las variantes de Petra ni los efectos animados
+      localStorage.setItem("custom_tactical_character", JSON.stringify(Object.assign({}, character, { pngPetras: null, pngFx: null })));
+    }
     saved = JSON.parse(JSON.stringify(state));
     parent.postMessage({ type: "CUSTOM_CHARACTER_READY", character }, "*");
     $("status").textContent = "Personaje confirmado y enviado al combate.";
@@ -1693,7 +1754,7 @@ function buildArmadura() {
       render();
     }, "none"),
   );
-  AR().forEach((a) =>
+  AR(eff()).forEach((a) =>
     g.append(
       makeItem(a.id, a.name, a.thumb, () => {
         sel().armor = a.id;
@@ -1704,7 +1765,7 @@ function buildArmadura() {
   g.querySelectorAll("button").forEach((x) =>
     x.setAttribute("aria-pressed", (x.dataset.id || null) === (sel().armor || null) ? "true" : "false"),
   );
-  $("armVacio").hidden = AR().length > 0;
+  $("armVacio").hidden = AR(eff()).length > 0;
 }
 
 /* ===========================================================================

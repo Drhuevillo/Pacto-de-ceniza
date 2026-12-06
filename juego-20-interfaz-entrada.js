@@ -535,6 +535,7 @@ cv.addEventListener("pointerup", async (ev) => {
       tg = [];
       if (sk) s.cd = SKCD;
       if (sk0) await showCutIn(s);
+      if (typeof elegirElemento === "function") if (u.team !== s.team) await elegirElemento(s); // v102: doble elemento (raza + Luz de clase)
       await strike(s, u, false, sk ? SKM : 1);
       busy = false;
       if (!checkEnd()) finish(s);

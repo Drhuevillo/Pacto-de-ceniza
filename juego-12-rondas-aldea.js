@@ -506,6 +506,8 @@ function mercaderUI() {
           own,
         );
       });
+    // v102: Petras para la Petravaranus
+    if (typeof petraTienda === "function") petraTienda(u, row, say);
     shopStock.forEach((a) => {
       const own = u.acc.some((z) => z.n === a.n);
       row(
@@ -536,7 +538,7 @@ function mercaderUI() {
       body.append(r);
     });
     u.wp.forEach((w, i) => {
-      if (u.wp.length < 2 || i === u.wi) return;
+      if (u.wp.length < 2 || i === u.wi || w.petraW) return; // v102: el arma de la Petra no se vende
       const p = Math.max(5, Math.round(((10 + 10 * (w.a || 0)) * 0.5) / 5) * 5);
       const r = E("div", "display:flex;gap:8px;align-items:center;justify-content:space-between");
       r.append(
@@ -1005,6 +1007,8 @@ function papirosUI() {
 /** Gestor de escuadra. */
 function gestorUI() {
   npcPanel("INTENDENTA · INVENTARIO", (body, render, say) => {
+    // v101: piloto del diálogo libre (juego-23-dialogo-libre.js + dialogo-datos.js)
+    if (window.DIALOGO_LIBRE && NSC) body.append(B("💬 Hablar libremente", () => dialogoLibre("gestor", gestorUI)));
     const R = safeRoster();
     gA = Math.min(gA, R.length - 1);
     gB = Math.min(gB, R.length - 1);

@@ -17,7 +17,7 @@ index.html            Página contenedora (cabecera + 2 pantallas en iframes)
 │   └─ creador.js       raza, clase, apariencia, personalidad y afinidad (se eligen aquí)
 └─ juego.html           Juego (iframe #game)
     ├─ juego.css          estilos del HUD, menús, campamento, VN…
-    └─ juego-01 … juego-21 (.js)   código del juego, se cargan EN ESE ORDEN
+    └─ juego-01 … juego-24 (.js)   código del juego, se cargan EN ESE ORDEN
 assets/                 imágenes (nombres con código: no renombrar)
 ```
 Los `.js` del juego comparten ámbito global: lo declarado en un archivo se puede usar en los siguientes.
@@ -62,6 +62,9 @@ La parte `?v=99` de los enlaces fuerza al navegador a bajar la versión nueva (a
 - **Armadura que se pone sola según la clase** (v100) → `ARMADURA_CLASE` en `creador.js` (hoy vacío).
 - **Plurales por mayoría de género (aliadas/aliados)** (v100) → `mayoriaM()`, `hasMale()`, `gPr()` y `gtxt()` en `juego-01b-genero.js`.
 - **Género en la ficha del grupo** (v100) → `grupoUI()` en `juego-09-grupo-aldea.js`.
+- **Diálogo libre (escribir y que la NPC conteste)** (v101, piloto con Orlana) → motor en `juego-23-dialogo-libre.js` (`dlgAnalizar`, `dlgResponder`, `dialogoLibre`), textos en `dialogo-datos.js`, formato explicado en `PLANTILLA_DIALOGO_LIBRE.txt`. Botón en `gestorUI()` (juego-12). La escena guarda `sc.npc` y `sc.lead` en `npcScene()` (juego-13).
+- **Petras, Luz/Oscuridad, veneno y efectos de raza** (v102) → `juego-24-petras-elementos.js`: `petraInit` (al crear la partida), `petraEquipar`, `darPetra(el, motivo)` (para eventos de historia), `petraFila` (ficha del Grupo), `petraTienda` (mercader), botín en `lootFrom`, `elegirElemento` (cartel de doble elemento antes de atacar, llamado desde juego-20), `customExtras` (sprites de cada Petra y capas de efecto, al arrancar) y `dibujarFxRaza` (llamas, chispas, vapor; llamado desde `drawU`). Reemplaza envolviendo a `elInfo`, `elOf`, `elemFx`, `onHitSt`, `applyStatus`, `lootFrom` y `loadSnap`.
+- **Bases en bikini y armadura de clase** (v102) → `creador.js`: `SUBRAZAS`/`BODIES` (cuerpos), `CAPAS_OFF` (corrimiento de pelos, rostros y maquillajes viejos sobre las bases nuevas), `TINTE.piel`/`ojosCuerpo` (máscaras), `ARMADURAS` (con `cuerpos` donde calza) y `ARMADURA_CLASE`.
 - **⭐ Mis assets (subir PNG propios)** (v97; desde la v99 SIN detector automático: elegís el tipo y acomodás con 🔧) → `importarMios()` y `aLienzo()` en `creador.js`. Se guardan en IndexedDB (`pacto_mis_assets`), no en el repo.
 - **Listas de rostros/pelos/maquillaje** → usar siempre `FC(b)`, `HR(b)`, `MK(b)` y `AR()` (suman lo del cuerpo + Mis assets).
 - **El personaje de una raza petisa o grandota sale del tamaño equivocado en combate** → `compose()` en `creador.js` (manda `refH`) y `refAltura()` en `juego-02-rig-animacion.js`.

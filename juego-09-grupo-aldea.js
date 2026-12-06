@@ -540,26 +540,25 @@ function grupoUI(tab) {
         ),
       );
       r.append(l);
+      // v102: Petra equipada y cambio de Petra (solo entre peleas)
+      if (u.race === "petra" && typeof petraFila === "function") r.append(petraFila(u, () => grupoUI(tab)));
       r.append(
         gEl(
           "small",
           "color:#b8aa94",
           "Le gusta: " +
-            u.fav +
+            (u.fav || "—") +
             " · No tolera: " +
-            u.hate +
+            (u.hate || "—") +
             " · " +
             gn(u, u.pers) +
             ": " +
             PERSD[u.pers] +
             " · Afinidad " +
-            AFFN[affOf(u)] +
-            " (débil al " +
-            AFFN[WK[affOf(u)]].toLowerCase() +
-            ", resiste " +
-            AFFN[BEATS[affOf(u)]].toLowerCase() +
-            ")" +
-            (u.trade !== "none" ? " · " + TRN[u.trade] + ": " + gtxt(TRD[u.trade]) : "") +
+            (typeof afinTexto === "function"
+              ? afinTexto(u)
+              : AFFN[affOf(u)] + " (débil al " + AFFN[WK[affOf(u)]].toLowerCase() + ", resiste " + AFFN[BEATS[affOf(u)]].toLowerCase() + ")") +
+            (u.trade && u.trade !== "none" && TRN[u.trade] ? " · " + TRN[u.trade] + ": " + gtxt(TRD[u.trade]) : "") +
             (tn.length ? " · Tensión con: " + tn.join(", ") : ""),
         ),
       );

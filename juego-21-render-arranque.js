@@ -338,6 +338,9 @@ function drawU(u, now) {
       u.pv,
       mg,
     );
+  // v102: efectos de raza animados del personaje (llamas, chispas, vapor frío)
+  if (u.img === "custom" && !u.pile && typeof dibujarFxRaza === "function")
+    dibujarFxRaza(u, x, y, u.scx * ivx, u.scy * iv, now, u.alpha * (u.done && u.alive ? 0.55 : 1) * (u._fade === undefined ? 1 : u._fade));
   if (u.npc && u.alive) {
     g.save();
     g.globalAlpha = 1;
@@ -935,6 +938,14 @@ Promise.all(
         if (ci.complete && ci.naturalWidth > 0) {
           IM.custom = trimImg(ci);
           window.__customCharacter = c;
+          // v102: sprites de cada Petra y capas de efecto (llamas, chispas), con el mismo recorte
+          if (typeof customExtras === "function") {
+            try {
+              await customExtras(c, ci);
+            } catch (e) {
+              console.warn("No se pudieron cargar las Petras o los efectos", e);
+            }
+          }
         }
       }
     }

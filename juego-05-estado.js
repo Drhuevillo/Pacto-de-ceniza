@@ -157,6 +157,8 @@ function init() {
         cu.skl = uSkl(cu) + 2;
       }
     }
+    // v102: Petra inicial de la Petravaranus, Luz de Exorcista/Curandera y Oscuridad de la Drow
+    if (typeof petraInit === "function") petraInit(cu);
   }
   U.forEach((u) => {
     const m = HM[u.img];
