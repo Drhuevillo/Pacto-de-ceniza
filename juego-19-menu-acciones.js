@@ -132,11 +132,11 @@ const extraSk = (u) => {
   ofiSk(u, L);
   if (isBard(u)) {
     if (!u.promo) {
-      L.push({ n: "Música", ok: true, sub: "mejora a una aliada ≤2", fn: () => doMusic(u) });
+      L.push({ n: "Música", ok: true, sub: gtxt("mejora a una aliada ≤2"), fn: () => doMusic(u) });
       L.push({
         n: "Turno extra",
         ok: bardTg(u, "bext").length > 0,
-        sub: "a una aliada que ya actuó",
+        sub: gtxt("a una aliada que ya actuó"),
         fn: () => startBard(u, "bext"),
       });
     } else if (u.promo === "trovador") {
@@ -155,7 +155,7 @@ const extraSk = (u) => {
       L.push({
         n: "Robar turno",
         ok: bardTg(u, "rob").length > 0,
-        sub: "aturde y se lo da a una aliada",
+        sub: gtxt("aturde y se lo da a una aliada"),
         fn: () => startBard(u, "rob"),
       });
     } else if (u.promo === "jester") {
@@ -350,10 +350,10 @@ function startBard(u, k) {
   mode = "atk";
   $("info").textContent =
     {
-      bext: "Turno extra: toca a la aliada que ya actuó",
+      bext: gtxt("Turno extra: toca a la aliada que ya actuó"),
       conf: "Confundir: toca al enemigo",
       rob: "Robar turno: toca al enemigo",
-      jest: "Frenesí: toca a la aliada (cuesta el 10 % de sus PV)",
+      jest: gtxt("Frenesí: toca a la aliada (cuesta el 10 % de sus PV)"),
     }[k] + " (Cancelar para volver).";
 }
 function bardFx(t, col) {
@@ -704,7 +704,8 @@ function raiseDead(s, t) {
   const cap = s.promo === "lich" ? 2 : 3;
   if (necroMinions(s, "rez").length >= cap) return;
   t.noPris = true;
-  const m = mk(t.name + " resucitada", t.img, 0, 1, t.atk, t.def, t.mov, t.rng, [t.c, t.r]);
+  const m = mk(t.name + gx(t, " resucitada", " resucitado"), t.img, 0, 1, t.atk, t.def, t.mov, t.rng, [t.c, t.r]);
+  m.fem = t.fem;
   m.mhp = Math.max(6, Math.round(t.mhp * 0.5));
   m.hp = 1;
   Object.assign(m, {
@@ -811,7 +812,7 @@ async function doShield(u) {
   }
   u.cd = SKCD;
   $("log").textContent =
-    u.name + " protege con luz a " + al.length + " aliada(s): +6 de vida falsa.";
+    gtxt(u.name + " protege con luz a " + al.length + " aliada(s): +6 de vida falsa.");
   await sleep(900);
   busy = false;
   finish(u);

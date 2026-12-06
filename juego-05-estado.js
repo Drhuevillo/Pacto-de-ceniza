@@ -50,6 +50,7 @@ const fx = [],
 function mk(name, img, team, hp, atk, def, mov, rng, p) {
   const u = mk0(name, img, team, hp, atk, def, mov, rng, p);
   u.rc = u.rig ? u.rig.rc : null;
+  if (team === 1 || team === 2) genAsignar(u); // v99: enemigos 50/50, identidades fijas en GEN_FIJO
   return u;
 }
 function mk0(name, img, team, hp, atk, def, mov, rng, p) {
@@ -124,6 +125,7 @@ function init() {
     );
     const cu = U[U.length - 1];
     cu.race = window.__customCharacter.race || "humano";
+    cu.fem = window.__customCharacter.sex !== "m"; // v99: sexo elegido en el creador (sin dato = mujer)
     cu.sub = window.__customCharacter.sub || null; // subraza (v95)
     cu.petra = window.__customCharacter.petra || null; // Petra inicial de la Petravaranus (v95)
     cu.element = window.__customCharacter.element || null;

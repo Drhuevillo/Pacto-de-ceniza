@@ -111,7 +111,7 @@ function campUI() {
   const T = [
       ["torre", "Torre vigía · Vínculos"],
       ["casa", "Casa de la curandera"],
-      ["taberna", "Prisioneras · Taberna"],
+      ["taberna", "Prisioner" + gPr("as", "os") + " · Taberna"],
       ["mapa", "Mapa · Siguiente misión"],
     ].filter((x) => !(SAFE && x[0] === "mapa")),
     tl = el("div", "tiles");
@@ -177,7 +177,7 @@ function campUI() {
         "small",
         "",
         same
-          ? "Elegí a dos aliadas distintas."
+          ? gtxt("Elegí a dos aliadas distintas.")
           : "Vínculo: " +
               BLN[L] +
               " (" +
@@ -326,7 +326,7 @@ function campUI() {
         ((ROUND + 1) % 5 === 0 ? "Se acerca un jefe. " : "") +
           "Al partir, cada integrante recupera la mitad de los PV que le falten." +
           (prisoners().length
-            ? " Hay " + prisoners().length + " prisioneras sin decidir: se liberarán."
+            ? " Hay " + prisoners().length + " prisioner" + gPr("as", "os") + " sin decidir: se liberarán."
             : ""),
       ),
     );
@@ -745,10 +745,10 @@ function prisRelease(u) {
   rmU(u);
   const hs = campParty().filter((z) => !z.rec);
   const h = hs[ri(0, hs.length - 1)];
-  let t = u.name + " es liberada.";
+  let t = u.name + " es " + gx(u, "liberada", "liberado") + ".";
   if (h) {
     h.pot++;
-    t += " Agradecida, deja una poción para " + h.name + ".";
+    t += " " + gx(u, "Agradecida", "Agradecido") + ", deja una poción para " + h.name + ".";
   }
   campMsg = t;
 }
@@ -767,7 +767,7 @@ function prisUI(pn, el, btn) {
   const pr = prisoners(),
     party = campParty(),
     full = party.length >= PCAP;
-  pn.append(el("b", "", "Prisioneras · Taberna"));
+  pn.append(el("b", "", "Prisioner" + gPr("as", "os") + " · Taberna"));
   pn.append(
     el(
       "small",
@@ -776,7 +776,7 @@ function prisUI(pn, el, btn) {
         party.length +
         "/" +
         PCAP +
-        ". Reclutar cuesta 1 acción; liberar es gratis y deja una poción de agradecimiento. Las que queden sin decidir se liberan al partir.",
+        ". Reclutar cuesta 1 acción; liberar es gratis y deja una poción de agradecimiento. " + gPr("Las", "Los") + " que queden sin decidir se liberan al partir.",
     ),
   );
   if (!pr.length) pn.append(el("small", "", "No hay prisioneras por ahora."));

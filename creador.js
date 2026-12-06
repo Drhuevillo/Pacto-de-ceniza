@@ -314,6 +314,180 @@ const RACES = [
     { id: "estandar_tatuaje_pierna", name: "Tatuaje de pierna", src: "assets/c35046cbcbfc2660.webp", thumb: "assets/71dd1fd48a366661.webp" },
   );
 }
+/* ===========================================================================
+ * COLORES LIBRES (v99): rueda de colores para pelo, piel, ojos y maquillaje.
+ * El arte de Ronda trae: pelos en gris neutro (+ adornos aparte que NO se tiñen),
+ * máscaras de piel por cuerpo, máscaras de iris y maquillajes neutros.
+ * Teñido: se toma la luminosidad de cada píxel y se la lleva al color elegido,
+ * de modo que el tono "medio" de la pieza queda exactamente del color elegido y
+ * se conservan luces y sombras. El color queda dentro del sprite al confirmar.
+ * Las máscaras de piel de los rostros humanos las generó Kara por color a partir
+ * de la máscara del cuerpo humano (los rostros traen la cabeza entera).
+ * =========================================================================== */
+const TINTE = {
+  // cuerpo (src) → máscara de piel y de ojos (los ojos de las razas vienen en el cuerpo)
+  piel: {
+    "assets/235ec7ca8309c640.webp": "assets/8df299cb2ef3628d.webp",
+    "assets/28231c1ceb1dc6c1.webp": "assets/9c26c650f44456d7.webp",
+    "assets/debbba5b008f7294.webp": "assets/60996ca2b0215154.webp",
+    "assets/a2c49fe772830458.webp": "assets/68e7cff144f2bb40.webp",
+    "assets/b1d170dc509a8872.webp": "assets/fee1d1f4c0206ed8.webp",
+    "assets/0494ccfd2d123893.webp": "assets/fee1d1f4c0206ed8.webp",
+    "assets/5fb32f31fdcfdd93.webp": "assets/33b2d043c8bbfaae.webp",
+    "assets/32f4acd54818b621.webp": "assets/d7433962bfc8c436.webp",
+    "assets/a6a4c55ea259342a.webp": "assets/4b0cdbcb82870d47.webp",
+    "assets/76b8e10503b90112.webp": "assets/e3b58ee936c738fe.webp",
+    "assets/d35544a7da5cbf03.webp": "assets/881fe2cf50bee0e7.webp",
+  },
+  ojosCuerpo: {
+    "assets/28231c1ceb1dc6c1.webp": "assets/3c18f0742c880da6.webp",
+    "assets/debbba5b008f7294.webp": "assets/745ca73f41c1eb7d.webp",
+    "assets/a2c49fe772830458.webp": "assets/e8c1f35982430e00.webp",
+    "assets/b1d170dc509a8872.webp": "assets/8aceb1ae12660727.webp",
+    "assets/0494ccfd2d123893.webp": "assets/8aceb1ae12660727.webp",
+    "assets/5fb32f31fdcfdd93.webp": "assets/c8736cf493d5b310.webp",
+    "assets/32f4acd54818b621.webp": "assets/073601da1f4981d3.webp",
+    "assets/a6a4c55ea259342a.webp": "assets/1de7e71e27a1e14d.webp",
+    "assets/76b8e10503b90112.webp": "assets/2b66942f0fcd4261.webp",
+    "assets/d35544a7da5cbf03.webp": "assets/1d5817f5fb3b8fe0.webp",
+  },
+  // rostro humano (id) → [máscara de piel de la cara, máscara de iris]
+  rostro: {
+    estandar_rostro_seria: ["assets/db7ff08fce274ff0.webp", "assets/dfd5cfde3b3d27fa.webp"],
+    estandar_rostro_alegre: ["assets/3b4b6523e7016e86.webp", "assets/90362ebeeeb63c9b.webp"],
+    estandar_rostro_picara: ["assets/4ac2e31f2724b074.webp", "assets/f1520bd90376b517.webp"],
+    estandar_rostro_fiera: ["assets/d32df57fab713dae.webp", "assets/073cfbf2ba2b000f.webp"],
+    estandar_rostro_serena: ["assets/c636302a9dd9f810.webp", "assets/ddf20adbe9a040ac.webp"],
+    estandar_rostro_pecas: ["assets/120a1364f7625823.webp", "assets/7f8639e6468ccee0.webp"],
+  },
+  // peinado (id) → { base neutra que se tiñe, extras que no se tiñen }
+  pelo: {
+    estandar_pelo_trenza: { base: "blanco" }, // la versión blanca ya sirve de base
+    estandar_pelo_coleta: { base: "blanco" },
+    estandar_pelo_ondas: { base: "blanco" },
+    estandar_pelo_corto: { base: "blanco" },
+    estandar_pelo_ondas_vincha: { base: "assets/ec6f5495b8df93b3.webp", extras: "assets/3a24a79a7ae4c52a.webp" },
+    estandar_pelo_corto_vincha: { base: "assets/4ff11f8d8fe885b7.webp", extras: "assets/85db2bd69ca9874e.webp" },
+    estandar_pelo_rojinegro: { base: "assets/ec0866d07a86bd38.webp" },
+    estandar_pelo_rojinegro_oreja: { base: "assets/ed46b641c8daddc1.webp" },
+    elfa_pelo_rojo_negro: { base: "assets/ef658c73a7845434.webp" },
+    goblin_pelo_rojo: { base: "assets/072b6b3c191d5439.webp", extras: "assets/3008f5a82ec026e1.webp", piel: "assets/ed0eea767954cc87.webp" }, // piel = las orejas
+  },
+  // maquillaje (id) → { base, extras, pielExtras: parches color piel dentro de extras / del original }
+  maq: {
+    estandar_maquillaje_franja_roja: { base: "assets/d264bdc7705adebe.webp", extras: "assets/e8844c385c24910c.webp" },
+    estandar_maquillaje_puntos: { base: "assets/ec8b4bc813044438.webp", extras: "assets/30ac7787ba098133.webp" },
+    estandar_maquillaje_rayas: {
+      base: "assets/ecc363cd80d8ce19.webp",
+      extras: "assets/b942023bead8d214.webp",
+      piel: "assets/0ad8f59c6ecf3f4e.webp",
+    },
+    estandar_maquillaje_delineado: {
+      base: "assets/07da5266ec638fdb.webp",
+      extras: "assets/2ebb732226f50184.webp",
+      piel: "assets/dee184d0f4954e99.webp",
+    },
+  },
+};
+/** Colores rápidos (además de la rueda libre). */
+const PRESETS = {
+  piel: ["#f3cfb3", "#e0a98a", "#c68863", "#8d5a3b", "#5b3826", "#7fb069", "#6c8ed8", "#9a8fb0", "#c9665a"],
+  pelo: ["#5a3a22", "#1e1a1a", "#d8b45a", "#b5462b", "#c9ced6", "#e07fae", "#4a6fd1", "#4f9a52", "#7b4bb0"],
+  ojos: ["#6b4226", "#3f8f4f", "#3d72c9", "#7d8a96", "#c23a3a", "#8a4fc0", "#d4a12a"],
+  maq: ["#b3202c", "#e06a9a", "#7b3aa0", "#1d1a22", "#2f5bb7", "#d4a12a", "#2f8a56"],
+};
+/** Pasa "#rrggbb" a [r,g,b] de 0 a 1. */
+function hexRGB(h) {
+  const n = parseInt(String(h).slice(1), 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+}
+const tintCache = new Map();
+/** Tiñe una imagen. pasos = [{ mask: src|null (null = toda la pieza), hex }]. Devuelve un canvas (o null si
+ *  todavía no cargó algo; en ese caso vuelve a dibujar cuando esté). */
+function tinted(src, pasos) {
+  const key = src + "|" + pasos.map((p) => (p.mask || "*") + ":" + p.hex).join("|");
+  if (tintCache.has(key)) return tintCache.get(key);
+  const im = image(src),
+    ms = pasos.map((p) => (p.mask ? image(p.mask) : null));
+  if (!im.complete || !im.naturalWidth || ms.some((m) => m && (!m.complete || !m.naturalWidth))) return null;
+  const c = document.createElement("canvas");
+  c.width = im.naturalWidth;
+  c.height = im.naturalHeight;
+  const x = c.getContext("2d", { willReadFrequently: true });
+  x.drawImage(im, 0, 0);
+  const D = x.getImageData(0, 0, c.width, c.height),
+    d = D.data;
+  pasos.forEach((p, k) => {
+    let md = null;
+    if (ms[k]) {
+      const mc = document.createElement("canvas");
+      mc.width = c.width;
+      mc.height = c.height;
+      const mx = mc.getContext("2d", { willReadFrequently: true });
+      mx.drawImage(ms[k], 0, 0);
+      md = mx.getImageData(0, 0, c.width, c.height).data;
+    }
+    // luminosidad "media" de lo que se tiñe (mediana con un histograma)
+    const H = new Uint32Array(256);
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 20 || (md && md[i + 3] < 20)) continue;
+      H[Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2])]++;
+      n++;
+    }
+    if (!n) return;
+    let acc = 0,
+      med = 128;
+    for (let v = 0; v < 256; v++) {
+      acc += H[v];
+      if (acc >= n / 2) {
+        med = v;
+        break;
+      }
+    }
+    const Lm = Math.min(0.92, Math.max(0.08, med / 255)),
+      [cr, cg, cb] = hexRGB(p.hex);
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 8) continue;
+      const a = md ? md[i + 3] / 255 : 1;
+      if (a <= 0.03) continue;
+      const L = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255,
+        t = L / Lm;
+      let r, g, b;
+      if (t <= 1) {
+        r = cr * t;
+        g = cg * t;
+        b = cb * t;
+      } else {
+        const u = (t - 1) / (1 / Lm - 1);
+        r = cr + (1 - cr) * u;
+        g = cg + (1 - cg) * u;
+        b = cb + (1 - cb) * u;
+      }
+      d[i] = d[i] * (1 - a) + r * 255 * a;
+      d[i + 1] = d[i + 1] * (1 - a) + g * 255 * a;
+      d[i + 2] = d[i + 2] * (1 - a) + b * 255 * a;
+    }
+  });
+  x.putImageData(D, 0, 0);
+  if (tintCache.size > 40) tintCache.delete(tintCache.keys().next().value);
+  tintCache.set(key, c);
+  return c;
+}
+/** Imagen de una capa: la original, o teñida si la capa trae pasos de teñido. */
+function layerImg(l) {
+  if (!l.tints || !l.tints.length) {
+    const im = image(l.src);
+    return im.complete && im.naturalWidth ? im : null;
+  }
+  return tinted(l.src, l.tints);
+}
+/** Espera a que una capa esté lista (para componer el sprite al confirmar). */
+async function layerReady(l) {
+  await image(l.src).decode();
+  for (const p of l.tints || []) if (p.mask) await image(p.mask).decode();
+  return layerImg(l);
+}
 /* ---------------------------------------------------------------------------
  * SUBRAZAS (v95). Cada raza con arte propio lista sus subrazas; al elegir la
  * raza aparece un desplegable. La Humana no está acá: usa los cuerpos de BODIES
@@ -367,6 +541,8 @@ const SUBRAZAS = {
   pez: [
     { id: "pez_triton", n: "Tritón", src: "assets/b11344d1eaacebf3.webp" },
     { id: "pez_langosta", n: "Langosta", src: "assets/b26c46341dcb9e91.webp" },
+    // v100: Dragona marina (versión final del creador). Más alta y mucho más ancha: cada especie tiene su tamaño.
+    { id: "pez_dragona", n: "Dragona marina", src: "assets/3be1cecf5e857350.webp" },
   ],
   // Petravaranus: nace NEUTRA. El desplegable "Ver con Petra" es solo una vista previa;
   // el personaje (y su sprite en combate) es siempre el neutro hasta que equipe una Petra.
@@ -402,7 +578,23 @@ function subOf() {
 const rbCache = {};
 /** Rostro "propio": deja la cara que ya trae el dibujo de la raza (no agrega capa). */
 const ROSTRO_PROPIO = { id: "raza_propio", name: "Propio de la raza", src: null, thumb: null };
+/** Cuerpo de HOMBRE (v100, PROVISORIO: placeholder del bárbaro; el creador pasa la versión limpia).
+ *  Por ahora sirve para todas las razas y no tiene personalización visual (como el Delgado),
+ *  hasta que existan las piezas propias de hombre. */
+const HOMBRE = {
+  id: "hombre",
+  name: "Hombre (provisorio)",
+  src: "assets/920d7f7571b59d87.webp",
+  dx: 0,
+  faces: [],
+  hair: [],
+  makeup: [],
+  fx: [],
+  race: true, // misma escala que las razas: así mide lo que tiene que medir al lado de las mujeres
+  supports: { rostros: false, cabello: false, maquillaje_slots: 0 },
+};
 function raceBody(preview) {
+  if (state.sex === "m") return HOMBRE;
   const s = subOf();
   if (!s) return null;
   let src = s.src,
@@ -431,6 +623,7 @@ function raceBody(preview) {
       hair: (s.hair || []).concat(H ? H.hair : []),
       makeup: H ? H.makeup : [],
       fx: s.fx || [],
+      pelo0: (s.hair && s.hair[0] && s.hair[0].id) || "ninguno", // v100: sin pelo propio arranca calva (no con la trenza humana)
       race: true,
       supports: H
         ? { rostros: true, cabello: true, maquillaje_slots: H.supports.maquillaje_slots }
@@ -636,17 +829,23 @@ const MIOS = { pelo: [], rostro: [], maquillaje: [], armadura: [] };
 /** Armaduras oficiales del creador (vacía por ahora: cuando estén, se agregan acá con
  *  { id, name, src, thumb } en el lienzo 1280×1984, igual que el resto de las capas). */
 const ARMADURAS = [];
+/** ARMADURA POR CLASE (v100, decisión del creador): al elegir la clase, el personaje se pone su
+ *  armadura. Hoy está VACÍO a propósito: falta el cuerpo base sin ropa y las armaduras que calcen.
+ *  Para activarla: agregar la armadura a ARMADURAS y poner acá  clase: "id_de_la_armadura".
+ *  Ej.: arquera: "armadura_arquera". Las clases sin entrada no cambian la armadura elegida. */
+const ARMADURA_CLASE = {};
 const FC = (b) => (b.supports.rostros ? b.faces.concat(MIOS.rostro) : []),
   HR = (b) => (b.supports.cabello ? b.hair.concat(MIOS.pelo) : []),
   MK = (b) => (b.supports.maquillaje_slots > 0 ? b.makeup.concat(MIOS.maquillaje) : []),
   AR = () => ARMADURAS.concat(MIOS.armadura);
 const blank = (b) => ({
   face: b.faces[0]?.id || null,
-  style: b.hair[0]?.id || "ninguno",
+  style: b.pelo0 !== undefined ? b.pelo0 : b.hair[0]?.id || "ninguno", // razas: su propio pelo o calva
   // color por defecto: negro si el peinado lo tiene; si no, el primero que traiga (ej. "rojo" en la Goblin)
   color: !b.hair[0] || b.hair[0].imgs.negro ? "negro" : Object.keys(b.hair[0].imgs)[0],
   makeup: [null, null, null],
   armor: null,
+  colores: {}, // v99: { piel, pelo, ojos, maq } en "#rrggbb"; vacío = colores originales
 });
 function valid(b, s) {
   let d = blank(b);
@@ -664,6 +863,7 @@ function valid(b, s) {
     d.color = h.imgs[s.color] ? s.color : h.imgs.negro ? "negro" : Object.keys(h.imgs)[0];
   } else if (mio(d.style)) d.color = s.color;
   d.armor = s.armor || null;
+  d.colores = s.colores && typeof s.colores === "object" ? Object.assign({}, s.colores) : {};
   return d;
 }
 let state = { body: "estandar", sel: {} },
@@ -682,7 +882,29 @@ if (!CLASSES.some((x) => x.id === state.cls)) state.cls = null; // sin clase no 
 if (!["bueno", "amable", "neutral", "timido", "agresivo", "malo", "cruel"].includes(state.pers))
   state.pers = "neutral";
 if (!["fuego", "hielo", "rayo"].includes(state.aff)) state.aff = "fuego";
+if (!["f", "m"].includes(state.sex)) state.sex = "f"; // v99: sexo del personaje (f = mujer, m = hombre)
 saved = JSON.parse(JSON.stringify(state));
+/* ---- Sexo (v99): cambia nombres, textos y clases; el arte del cuerpo es el mismo por ahora ---- */
+const esH = () => state.sex === "m",
+  gxc = (f, m) => (esH() ? m : f),
+  RACE_F = { humano: "Humana", orco: "Orca", elfo: "Elfa", enano: "Enana", demonio: "Demonio / Oscura" },
+  CLASE_M = { espadachina: "Espadachín", guerrera: "Guerrero", ladron: "Ladrón", domadora: "Domador", curandera: "Curandero" },
+  raceN = (r) => (esH() ? r.n : RACE_F[r.id] || r.n),
+  claseN = (k) => (esH() && CLASE_M[k.id]) || k.n,
+  /** Textos de clase (escritos en femenino) para un personaje hombre. */
+  textoM = (t) =>
+    !esH()
+      ? t
+      : t
+          .replace(/\bEquilibrada\b/g, "Equilibrado")
+          .replace(/\bescurridiza\b/g, "escurridizo")
+          .replace(/\bMuy persuasiva\b/g, "Muy persuasivo")
+          .replace(/\buna aliada\b/g, "un aliado")
+          .replace(/\bRápida y a caballo\b/g, "Rápido y a caballo")
+          .replace(/\brápida de mano\b/g, "rápido de mano")
+          .replace(/\bella y su bestia\b/g, "él y su bestia")
+          .replace(/\bla Espadachina\b/g, "el Espadachín");
+if (esH() && $("charName").value.trim() === "Aventurera") $("charName").value = "Aventurero"; // sexo guardado
 const body = () => BODIES.find((b) => b.id === state.body),
   /** Cuerpo efectivo: el de la subraza si la raza tiene arte propio; si no, el humano elegido. */
   eff = () => raceBody() || body(),
@@ -811,20 +1033,50 @@ function build() {
 }
 /** Lista de capas a dibujar, de abajo hacia arriba, con su clave para los ajustes. */
 function layersOf(b, s) {
-  const L = [{ src: b.src, x: b.dx || 0, y: 0, key: "cuerpo" }];
+  const C = s.colores || {},
+    L = [];
+  // Cuerpo: piel y (en las razas con cara propia) ojos.
+  const cu = { src: b.src, x: b.dx || 0, y: 0, key: "cuerpo", tints: [] };
+  if (C.piel && TINTE.piel[b.src]) cu.tints.push({ mask: TINTE.piel[b.src], hex: C.piel });
+  const f = FC(b).length ? part(FC(b), s.face) : null;
+  if (C.ojos && TINTE.ojosCuerpo[b.src] && !(f && f.src)) cu.tints.push({ mask: TINTE.ojosCuerpo[b.src], hex: C.ojos });
+  L.push(cu);
   if (FC(b).length) {
-    const f = part(FC(b), s.face);
-    if (f && f.src) L.push({ src: f.src, y: 0, key: "rostro" });
+    if (f && f.src) {
+      const t = [],
+        R = TINTE.rostro[f.id];
+      if (R && C.piel) t.push({ mask: R[0], hex: C.piel });
+      if (R && C.ojos) t.push({ mask: R[1], hex: C.ojos });
+      L.push({ src: f.src, y: 0, key: "rostro", tints: t });
+    }
     s.makeup.forEach((id) => {
       const m = part(MK(b), id);
-      if (m) L.push({ src: m.src, y: 0, key: "maq:" + id });
+      if (!m) return;
+      const T = TINTE.maq[id];
+      if (T && C.maq) {
+        L.push({ src: T.base, y: 0, key: "maq:" + id, tints: [{ mask: null, hex: C.maq }] });
+        L.push({ src: T.extras, y: 0, key: "maq:" + id, tints: T.piel && C.piel ? [{ mask: T.piel, hex: C.piel }] : [] });
+      } else
+        L.push({ src: m.src, y: 0, key: "maq:" + id, tints: T && T.piel && C.piel ? [{ mask: T.piel, hex: C.piel }] : [] });
     });
   }
   const ar = part(AR(), s.armor); // armadura: encima del cuerpo y el maquillaje, debajo del pelo
   if (ar) L.push({ src: ar.src, y: 0, key: "arm:" + ar.id });
   if (b.supports.cabello) {
-    const h = HR(b).find((x) => x.id === s.style);
-    if (h && h.imgs[s.color]) L.push({ src: h.imgs[s.color].src, y: h.offsetY || 0, key: "pelo:" + h.id });
+    const h = HR(b).find((x) => x.id === s.style),
+      T = h && TINTE.pelo[h.id];
+    if (h && C.pelo && T) {
+      const base = T.base in h.imgs ? h.imgs[T.base].src : T.base;
+      L.push({ src: base, y: h.offsetY || 0, key: "pelo:" + h.id, tints: [{ mask: null, hex: C.pelo }] });
+      if (T.extras)
+        L.push({ src: T.extras, y: h.offsetY || 0, key: "pelo:" + h.id, tints: T.piel && C.piel ? [{ mask: T.piel, hex: C.piel }] : [] });
+    } else if (h && h.imgs[s.color])
+      L.push({
+        src: h.imgs[s.color].src,
+        y: h.offsetY || 0,
+        key: "pelo:" + h.id,
+        tints: T && T.piel && C.piel ? [{ mask: T.piel, hex: C.piel }] : [], // orejas de la Goblin con la piel
+      });
   }
   (b.fx || []).forEach((src, i) => L.push({ src, y: 0, key: "fx:" + i }));
   return L;
@@ -836,8 +1088,9 @@ function draw() {
   ctx.clearRect(0, 0, 640, 992);
   ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
   for (let l of layersOf(b, s)) {
-    let im = image(l.src);
-    if (im.complete && im.naturalWidth) drawLayer(ctx, im, l, b.id, 0);
+    const im = layerImg(l);
+    if (im) drawLayer(ctx, im, l, b.id, 0);
+    else if (l.tints && l.tints.length) setTimeout(draw, 60); // teñido pendiente: redibujar cuando cargue
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (AJUSTE_MODO) drawAjusteGuides();
@@ -849,7 +1102,7 @@ function buildRace() {
     const b = document.createElement("button");
     b.className = "rc";
     b.setAttribute("aria-pressed", r.id === state.race);
-    b.textContent = r.n;
+    b.textContent = raceN(r);
     const sm = document.createElement("small");
     sm.textContent = r.pa;
     b.append(sm);
@@ -927,12 +1180,12 @@ function buildRace() {
   });
   {
     const PN = {
-      bueno: "Bondadosa · suaviza prejuicios",
+      bueno: gxc("Bondadosa", "Bondadoso") + " · suaviza prejuicios",
       amable: "Amable",
-      neutral: "Reservada",
-      timido: "Tímida · +1 DEF",
-      agresivo: "Agresiva · +1 ATQ",
-      malo: "Maliciosa",
+      neutral: gxc("Reservada", "Reservado"),
+      timido: gxc("Tímida", "Tímido") + " · +1 DEF",
+      agresivo: gxc("Agresiva", "Agresivo") + " · +1 ATQ",
+      malo: gxc("Maliciosa", "Malicioso"),
       cruel: "Cruel",
     };
     const pg = $("gPers");
@@ -975,7 +1228,7 @@ function buildRace() {
         .join(", ") || "sin cambios";
   const fs = finalStats();
   const H = [];
-  H.push("<p><b>" + r.n + (r.id === "elemental" ? " de " + el.n : "") + "</b></p>");
+  H.push("<p><b>" + raceN(r) + (r.id === "elemental" ? " de " + el.n : "") + "</b></p>");
   H.push(
     "<p>Modificadores: " +
       ms +
@@ -1016,12 +1269,13 @@ function buildClase() {
     const b = document.createElement("button");
     b.className = "rc";
     b.setAttribute("aria-pressed", k.id === state.cls);
-    b.textContent = k.n;
+    b.textContent = claseN(k);
     const sm = document.createElement("small");
     sm.textContent = k.sk;
     b.append(sm);
     b.onclick = () => {
       state.cls = k.id;
+      if (ARMADURA_CLASE[k.id]) sel().armor = ARMADURA_CLASE[k.id]; // se pone la armadura de su clase
       render();
     };
     gg.append(b);
@@ -1047,7 +1301,7 @@ function buildClase() {
     return w.n + " (" + KN[w.k] + (p.length ? " · " + p.join(" ") : "") + ")";
   };
   const H = [
-    "<p><b>" + k.n + "</b></p>",
+    "<p><b>" + claseN(k) + "</b></p>",
     "<p>Modificadores: " + ms + ".</p>",
     "<p>Stats finales (con tu raza): PV " +
       fs.hp +
@@ -1059,10 +1313,10 @@ function buildClase() {
       fs.mov +
       ".</p>",
     "<p><b>Habilidad:</b> " + k.sk + "</p>",
-    "<p>" + k.pd + "</p>",
+    "<p>" + textoM(k.pd) + "</p>",
   ];
   if (k.w.length) H.push("<p><b>Armas:</b> " + k.w.map(wl).join(" · ") + "</p>");
-  if (k.pend) H.push('<p><span class="pend">⏳ Todavía sin efecto: ' + k.pend + "</span></p>");
+  if (k.pend) H.push('<p><span class="pend">⏳ Todavía sin efecto: ' + textoM(k.pend) + "</span></p>");
   $("claseInfo").innerHTML = H.join("");
 }
 function render() {
@@ -1084,6 +1338,7 @@ function render() {
   build();
   buildArmadura();
   buildMios();
+  buildColores();
   buildRace();
   buildClase();
   if (AJUSTE_MODO) buildAjuste();
@@ -1097,6 +1352,30 @@ function render() {
   ["cuerpo", "rostro", "cabello", "maquillaje", "armadura", "raza", "clase", "mios"].forEach(
     (t) => ($("p-" + t).hidden = tab !== t),
   );
+  {
+    const sg = $("gSex");
+    sg.replaceChildren();
+    [
+      ["f", "Mujer"],
+      ["m", "Hombre"],
+    ].forEach(([k, n]) => {
+      const x = document.createElement("button");
+      x.className = "rc";
+      x.setAttribute("aria-pressed", k === state.sex);
+      x.textContent = n;
+      x.onclick = () => {
+        state.sex = k;
+        const nm = $("charName");
+        if (["", "Aventurera", "Aventurero"].includes(nm.value.trim())) nm.value = gxc("Aventurera", "Aventurero");
+        render();
+      };
+      sg.append(x);
+    });
+    $("sexInfo").textContent =
+      state.sex === "m"
+        ? "Cuerpo de hombre PROVISORIO (el mismo para todas las razas). Cara, pelo, maquillaje y colores se habilitan cuando estén sus piezas. Tus compañeras siguen siendo mujeres."
+        : "Cambia el nombre de la raza y la clase, la personalidad y los textos del juego.";
+  }
   $("gBody")
     .querySelectorAll("button")
     .forEach((x) => {
@@ -1159,10 +1438,7 @@ function compose() {
   x.imageSmoothingEnabled = false;
   let layers = layersOf(b, s);
   return Promise.all(
-    layers.map((l) => {
-      let im = image(l.src);
-      return im.decode().then(() => ({ im, l }));
-    }),
+    layers.map((l) => layerReady(l).then((im) => ({ im, l }))),
   ).then((ls) => {
     for (let q of ls) drawLayer(x, q.im, q.l, b.id, M);
     let raw = x.getImageData(0, 0, c.width, c.height),
@@ -1212,7 +1488,8 @@ $("ok").onclick = async () => {
       png = made.png,
       sb = subOf(),
       character = {
-        name: ($("charName").value || "Aventurera").trim().slice(0, 24) || "Aventurera",
+        name: ($("charName").value || gxc("Aventurera", "Aventurero")).trim().slice(0, 24) || gxc("Aventurera", "Aventurero"),
+        sex: state.sex,
         body: eff().id,
         appearance: JSON.parse(JSON.stringify(sel())),
         png,
@@ -1290,7 +1567,7 @@ function buildAjuste() {
     document.querySelector(".opts").prepend(box);
   }
   const b = eff(),
-    caps = layersOf(b, sel()).map((l) => l.key),
+    caps = [...new Set(layersOf(b, sel()).map((l) => l.key))],
     a0 = aj(b.id, ajCapa);
   if (!caps.includes(ajCapa)) ajCapa = "cuerpo";
   const a = aj(b.id, ajCapa),
@@ -1436,13 +1713,9 @@ function buildArmadura() {
  * Se guardan en el navegador (IndexedDB), no en el repo: para que sean oficiales
  * hay que pasárselos a Kara.
  *
- * "Acomodador automático": NO es una IA. Es un conjunto de reglas:
- *  1) Detecta el TIPO por el nombre del archivo (pelo, cara, maquillaje, armadura…)
- *     y, si no dice nada, por dónde está el dibujo dentro del lienzo.
- *  2) Si la imagen ya viene en el lienzo de 1280×1984, la usa tal cual.
- *  3) Si viene recortada, mide el cuerpo elegido (coronilla, ancho de cabeza,
- *     hombros, cadera) y la ubica y escala según el tipo.
- * Después se afina con 🔧 Ajustar.
+ * Desde la v99 NO hay detector automático (adivinar el tipo de pieza ni acomodarla sola:
+ * no dio resultado). Elegís el tipo, cargás la imagen y la acomodás con 🔧 Ajustar.
+ * Si la imagen ya viene en el lienzo de 1280×1984, se usa tal cual.
  * =========================================================================== */
 const MIOS_DB = "pacto_mis_assets",
   TIPOS = { pelo: "Pelo", rostro: "Rostro", maquillaje: "Maquillaje / tatuaje", armadura: "Armadura" };
@@ -1514,113 +1787,20 @@ function cajaAlfa(c) {
       }
   return x1 < 0 ? null : { x0, y0, x1, y1, w: x1 - x0 + 1, h: y1 - y0 + 1 };
 }
-/** Mide el cuerpo elegido en el lienzo: coronilla, cabeza, hombros y cadera. */
-async function medidasCuerpo(b) {
-  const im = image(b.src);
-  await im.decode();
-  const c = document.createElement("canvas");
-  c.width = 1280;
-  c.height = 1984;
-  const x = c.getContext("2d");
-  x.drawImage(im, b.dx || 0, 0);
-  const d = x.getImageData(0, 0, 1280, 1984).data,
-    fila = (y) => {
-      let a = -1, z = -1, n = 0, sx = 0;
-      for (let i = 0; i < 1280; i++)
-        if (d[(y * 1280 + i) * 4 + 3] > 20) {
-          if (a < 0) a = i;
-          z = i;
-          n++;
-          sx += i;
-        }
-      return { a, z, n, cx: n ? sx / n : 640 };
-    };
-  let top = 0;
-  while (top < 1984 && fila(top).n === 0) top++;
-  const H = 1945 - top,
-    cab = fila(Math.round(top + H * 0.06)), // a la altura de las sienes
-    hom = fila(Math.round(top + H * 0.22)), // ancho de hombros (con las hombreras)
-    cad = fila(Math.round(top + H * 0.47)); // cadera
-  // Hombros: primera fila (debajo de la cabeza) que es mucho más ancha que la cabeza.
-  // Sirve para cuerpos con otras proporciones (la Goblin tiene la cabeza más grande).
-  const cabW = Math.max(40, cab.z - cab.a);
-  let homY = Math.round(top + H * 0.2);
-  for (let y = Math.round(top + H * 0.08); y < top + H * 0.35; y += 2) {
-    const f = fila(y);
-    if (f.z - f.a > cabW * 1.9) {
-      homY = y;
-      break;
-    }
-  }
-  return {
-    top,
-    H,
-    homY,
-    cabCx: cab.cx,
-    cabW: Math.max(40, cab.z - cab.a),
-    cabH: H * 0.135,
-    homCx: hom.cx,
-    homW: Math.max(80, hom.z - hom.a),
-    cadY: top + H * 0.47,
-    cadW: Math.max(80, cad.z - cad.a),
-  };
-}
-/** Adivina el tipo: primero por el nombre del archivo, después por la posición en el lienzo. */
-function adivinarTipo(nombre, c, caja) {
-  const n = nombre.toLowerCase();
-  if (/pelo|cabell|hair|pein|melena|trenza|coleta/.test(n)) return "pelo";
-  if (/maquill|makeup|delinea|labial|tatu|tattoo|pierc/.test(n)) return "maquillaje";
-  if (/rostro|cara|face|cabeza|head/.test(n)) return "rostro";
-  if (/armad|armor|armour|peto|coraza|casco|helm|hombrer/.test(n)) return "armadura";
-  if (c.width === 1280 && c.height === 1984 && caja) {
-    if (caja.y1 < 480) {
-      if (caja.w < 220 && caja.h < 200) return "maquillaje"; // pequeño y sobre la cara
-      return caja.y0 < 80 ? "pelo" : "rostro";
-    }
-    if (caja.y0 > 400) return caja.w < 300 ? "maquillaje" : "armadura";
-  }
-  if (caja && caja.h > caja.w * 1.6) return "armadura";
-  return "pelo";
-}
-/** Convierte la pieza al lienzo común 1280×1984, ubicándola según el tipo (modo automático). */
-async function aLienzo(c, caja, tipo, modo, b) {
+/** Convierte la pieza al lienzo común 1280×1984. Si ya viene en ese lienzo, tal cual; si viene
+ *  recortada, queda arriba y centrada, a tamaño natural (achicada si no entra): se acomoda con 🔧. */
+function aLienzo(c, caja) {
   const L = document.createElement("canvas");
   L.width = 1280;
   L.height = 1984;
   const x = L.getContext("2d");
   if (c.width === 1280 && c.height === 1984) {
-    x.drawImage(c, 0, 0); // ya viene en el lienzo: tal cual
+    x.drawImage(c, 0, 0);
     return L;
   }
-  const m = await medidasCuerpo(b);
-  let w, cx, y;
-  if (modo !== "auto") {
-    // manual: tamaño natural (achicada si no entra), centrada en la cabeza; se acomoda con 🔧
-    w = Math.min(caja.w, 900);
-    cx = m.cabCx;
-    y = m.top;
-  } else if (tipo === "pelo") {
-    // proporciones medidas sobre las piezas humanas que ya calzan (ondas con vincha, pecas, delineado)
-    w = m.cabW * 1.77; // el pelo sobresale de la cabeza
-    cx = m.cabCx - m.cabW * 0.08;
-    y = m.top - m.cabH * 0.063;
-  } else if (tipo === "rostro") {
-    w = m.cabW * 1.03;
-    cx = m.cabCx;
-    y = m.top + 2;
-  } else if (tipo === "maquillaje") {
-    w = m.cabW * 0.63;
-    cx = m.cabCx + m.cabW * 0.14;
-    y = m.top + m.cabH * 0.56;
-  } else {
-    // armadura: de los hombros hacia abajo, con el ancho de los hombros
-    w = m.homW * 0.95;
-    cx = m.homCx;
-    y = m.homY;
-  }
-  const k = w / caja.w;
+  const k = Math.min(1, 900 / caja.w, 1700 / caja.h);
   x.imageSmoothingEnabled = false; // pixel art: sin difuminar
-  x.drawImage(c, caja.x0, caja.y0, caja.w, caja.h, cx - (caja.w * k) / 2, y, caja.w * k, caja.h * k);
+  x.drawImage(c, caja.x0, caja.y0, caja.w, caja.h, 640 - (caja.w * k) / 2, 120, caja.w * k, caja.h * k);
   return L;
 }
 function miniatura(c, caja) {
@@ -1632,17 +1812,19 @@ function miniatura(c, caja) {
   return t.toDataURL("image/png");
 }
 /** Importa los archivos elegidos. tipoForzado = "" para adivinar. */
-async function importarMios(files, tipoForzado, modo) {
-  const b = raceBody() || body(),
-    info = $("misInfo");
+async function importarMios(files, tipo) {
+  const info = $("misInfo");
+  if (!tipo) {
+    info.textContent = "✖ Elegí primero el tipo de pieza (pelo, rostro, maquillaje o armadura) y después cargá la imagen.";
+    return;
+  }
   for (const f of files) {
     try {
       info.textContent = "Cargando " + f.name + "…";
       const c = await aCanvas(f),
         caja = cajaAlfa(c);
       if (!caja) throw new Error("la imagen está vacía o no tiene transparencia");
-      const tipo = tipoForzado || adivinarTipo(f.name, c, caja),
-        L = await aLienzo(c, caja, tipo, modo, b),
+      const L = aLienzo(c, caja),
         cajaL = cajaAlfa(L),
         blob = await new Promise((ok) => L.toBlob(ok, "image/png")),
         a = {
@@ -1664,9 +1846,9 @@ async function importarMios(files, tipoForzado, modo) {
       } else if (tipo === "rostro") s.face = a.id;
       else if (tipo === "maquillaje") s.makeup[s.makeup.indexOf(null) >= 0 ? s.makeup.indexOf(null) : 2] = a.id;
       else if (tipo === "armadura") s.armor = a.id;
-      info.textContent =
-        "✔ " + f.name + " → " + TIPOS[tipo] + (c.width === 1280 && c.height === 1984 ? " (ya venía en el lienzo)" : modo === "auto" ? " (acomodada automáticamente)" : " (manual: acomodala con 🔧)");
-      if (modo !== "auto") {
+      const enLienzo = c.width === 1280 && c.height === 1984;
+      info.textContent = "✔ " + f.name + " → " + TIPOS[tipo] + (enLienzo ? " (ya venía en el lienzo)" : " (acomodala con 🔧 Ajustar)");
+      if (!enLienzo) {
         AJUSTE_MODO = true;
         ajCapa = tipo === "pelo" ? "pelo:" + a.id : tipo === "rostro" ? "rostro" : tipo === "armadura" ? "arm:" + a.id : "maq:" + a.id;
       }
@@ -1701,7 +1883,73 @@ function buildMios() {
 $("misArchivo").onchange = (e) => {
   const fs = [...e.target.files];
   e.target.value = "";
-  if (fs.length) importarMios(fs, $("misTipo").value, $("misModo").value);
+  if (fs.length) importarMios(fs, $("misTipo").value);
 };
 cargarMios();
+/* ===========================================================================
+ * FILAS DE COLOR (v99): rueda libre (el selector de color del teléfono o la PC),
+ * colores rápidos y "Original". Van en Cuerpo (piel), Rostro (ojos), Cabello y Maquillaje.
+ * =========================================================================== */
+let colorTimer = 0;
+function colorRow(id, tipo, titulo, aplica) {
+  const box = $(id);
+  if (!box) return;
+  box.replaceChildren();
+  box.hidden = !aplica;
+  if (!aplica) return;
+  const s = sel(),
+    C = (s.colores = s.colores || {}),
+    actual = C[tipo] || null;
+  const h = document.createElement("h3");
+  h.textContent = titulo;
+  const fila = document.createElement("div");
+  fila.className = "crow";
+  const set = (v) => {
+    if (v) C[tipo] = v;
+    else delete C[tipo];
+    render();
+  };
+  const rueda = document.createElement("input");
+  rueda.type = "color";
+  rueda.className = "rueda";
+  rueda.title = "Color libre";
+  rueda.value = actual || PRESETS[tipo][0];
+  // mientras se arrastra la rueda, se redibuja como mucho cada 120 ms
+  rueda.oninput = () => {
+    C[tipo] = rueda.value;
+    clearTimeout(colorTimer);
+    colorTimer = setTimeout(() => {
+      draw();
+      $("status").textContent = $("status").textContent.replace(/ · Cambios sin confirmar$/, "") + " · Cambios sin confirmar";
+    }, 120);
+  };
+  rueda.onchange = () => set(rueda.value);
+  fila.append(rueda);
+  PRESETS[tipo].forEach((v) => {
+    const b = document.createElement("button");
+    b.className = "csw";
+    b.style.setProperty("--sw", v);
+    b.title = v;
+    b.setAttribute("aria-pressed", actual && actual.toLowerCase() === v ? "true" : "false");
+    b.onclick = () => set(v);
+    fila.append(b);
+  });
+  const o = document.createElement("button");
+  o.className = "act";
+  o.textContent = "Original";
+  o.setAttribute("aria-pressed", actual ? "false" : "true");
+  o.onclick = () => set(null);
+  fila.append(o);
+  box.append(h, fila);
+}
+function buildColores() {
+  const b = raceBody() || body(),
+    s = sel(),
+    f = FC(b).length ? part(FC(b), s.face) : null,
+    h = b.supports.cabello ? HR(b).find((x) => x.id === s.style) : null;
+  colorRow("cPiel", "piel", "Tono de piel", !!TINTE.piel[b.src]);
+  colorRow("cOjos", "ojos", "Color de ojos", f && f.src ? !!TINTE.rostro[f.id] : !!TINTE.ojosCuerpo[b.src]);
+  colorRow("cPelo", "pelo", "Color libre del pelo", !!(h && TINTE.pelo[h.id]));
+  colorRow("cMaq", "maq", "Color del maquillaje", s.makeup.some((id) => id && TINTE.maq[id]));
+}
 render();

@@ -202,7 +202,7 @@ function renderPanel(u, force) {
     ? ((u.fem ? RNF : RN)[u.race] || RN[u.race] || u.race) +
       (u.race === "elemental" && u.element ? " de " + u.element : "")
     : "";
-  const cl = u.cls && CLS[u.cls] ? CLS[u.cls].n : u.role ? ROLE[u.role] : "";
+  const cl = u.cls && CLS[u.cls] ? clsN(u.cls, u) : u.role ? ROLE[u.role] : "";
   $("cpSub").textContent = u.team
     ? u.boss
       ? "Jefe"
@@ -403,7 +403,7 @@ const infoText = (u) =>
       : "") +
     (u.vamp ? " · Vampirismo" : "") +
     (u.pile ? " · Pila de huesos" : "") +
-    (u.cls && CLS[u.cls] ? " · " + CLS[u.cls].n : "") +
+    (u.cls && CLS[u.cls] ? " · " + clsN(u.cls, u) : "") +
     (u.role && ROLE[u.role] ? " · " + ROLE[u.role] : "") +
     (u.pas ? " · " + u.pas : "") +
     (u.team || !u.pers

@@ -377,14 +377,14 @@ function ofiSk(u, L) {
       ok: U.some(
         (t) => t.alive && !t.team && !t.summ && t !== u && !t.pile && !t.done && dist(u, t) <= 1,
       ),
-      sub: "lleva a una aliada contigo",
+      sub: gtxt("lleva a una aliada contigo"),
       fn: () => startRide(u),
     });
   if (u.trade === "alquimista")
     L.push({
       n: "Poción de área",
       ok: U.some((t) => t.alive && !t.team && !t.pile && dist(u, t) <= 1 && t.hp < t.mhp),
-      sub: "cura a las aliadas a ≤1",
+      sub: gtxt("cura a las aliadas a ≤1"),
       fn: () => doPocion(u),
     });
 }
@@ -407,7 +407,7 @@ async function doPocion(u) {
     burst(Q.x, Q.y - 50, "#9fe8a0", 10);
   }
   u.cd = SKCD;
-  $("log").textContent = u.name + " arroja una poción de área: cura a " + n + " aliada(s).";
+  $("log").textContent = gtxt(u.name + " arroja una poción de área: cura a " + n + " aliada(s).");
   await sleep(800);
   busy = false;
   finish(u);
@@ -471,7 +471,7 @@ function voteResolve(ro) {
     if (r.k === "amen") {
       BOND[bk(c, r.v)] = bl(c, r.v) - 2;
       anyBond = true;
-      msg.push(r.v.name + " queda resentida (−2).");
+      msg.push(r.v.name + " queda " + gx(r.v, "resentida", "resentido") + " (−2).");
     } else if (ok && r.t >= 0 && r.t0 < 0) {
       addB(c, r.v, 1);
       msg.push(r.v.name + " se dejó convencer (+1 vínculo).");
@@ -487,7 +487,7 @@ function voteResolve(ro) {
     U.concat(BENCH).forEach((u) => (u.leader = false));
     c.leader = true;
     msg.unshift(
-      "¡" + c.name + " es la nueva líder! (" + yes + " de " + (vs.length + 1) + " votos)",
+      "¡" + c.name + " es " + gx(c, "la nueva líder", "el nuevo líder") + "! (" + yes + " de " + (vs.length + 1) + " votos)",
     );
   } else
     msg.unshift(
@@ -496,7 +496,7 @@ function voteResolve(ro) {
         yes +
         " de " +
         (vs.length + 1) +
-        "). El grupo no tiene nueva líder.",
+        "). El grupo no tiene " + gx(c, "nueva líder", "nuevo líder") + ".",
     );
   use("vote");
   VT = null;

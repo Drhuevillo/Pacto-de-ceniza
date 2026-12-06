@@ -1,4 +1,4 @@
-# MAPA DEL CÓDIGO · El Pacto de Ceniza (v91)
+# MAPA DEL CÓDIGO · El Pacto de Ceniza (v99)
 
 Todo está en la **raíz** del repositorio (sin carpetas, salvo `assets/`). Cada archivo empieza con un
 comentario que dice qué hace y qué funciones contiene. Las funciones importantes tienen un comentario
@@ -21,13 +21,14 @@ index.html            Página contenedora (cabecera + 2 pantallas en iframes)
 assets/                 imágenes (nombres con código: no renombrar)
 ```
 Los `.js` del juego comparten ámbito global: lo declarado en un archivo se puede usar en los siguientes.
-La parte `?v=93` de los enlaces fuerza al navegador a bajar la versión nueva (al actualizar, subí también
+La parte `?v=99` de los enlaces fuerza al navegador a bajar la versión nueva (al actualizar, subí también
 `index.html`, `creador.html` y `juego.html` con el número nuevo).
 
 ## Archivos del juego
 | Archivo | Tema | Qué contiene |
 |---|---|---|
 | `juego-01-base.js` | Base del motor | Constantes, canvas, proyección isométrica, helpers matemáticos y esqueletos (RIGS). |
+| `juego-01b-genero.js` | Género (v99) | `fem` de cada unidad (`isF`, `gx`), sexo de enemigos (`genAsignar`, `GEN_FIJO`), nombres de clase/promoción por género (`clsN`, `promoN`) y `gtxt()`, que adapta un texto escrito en femenino al género de quien habla, de a quien le hablan y del grupo. Si todo el grupo es de mujeres no cambia nada. |
 | `juego-02-rig-animacion.js` | Rig y animación | Poses, construcción/dibujo de esqueletos, tweens y animaciones pregrabadas. |
 | `juego-03-datos.js` | Tablas de datos | Props, clases, armas, skins, líneas de combate y otras tablas. |
 | `juego-04-botin.js` | Botín | Drops, cofres y avisos de botín. |
@@ -56,7 +57,12 @@ La parte `?v=93` de los enlaces fuerza al navegador a bajar la versión nueva (a
 - **Razas y subrazas con cuerpo propio** (v95) → `SUBRAZAS`, `subOf()`, `raceBody()` y `eff()` en `creador.js`. La Humana usa `BODIES`. Cada cuerpo nuevo va en el lienzo 1280×1984 con los pies en y=1945.
 - **Una capa del creador quedó corrida** (pelo, cuerpo, llamas) → abrir `creador.html?ajuste=1`, moverla y exportar `ajustes_creador.json` (se sube a la raíz del repo). Código: `aj()`, `drawLayer()`, `buildAjuste()` en `creador.js`.
 - **Pestaña Armadura / armaduras oficiales** (v97) → lista `ARMADURAS` y `buildArmadura()` en `creador.js` (capa `arm:` entre maquillaje y pelo).
-- **⭐ Mis assets (subir PNG propios) y el acomodador automático** (v97) → `importarMios()`, `adivinarTipo()`, `medidasCuerpo()`, `aLienzo()` en `creador.js`. Se guardan en IndexedDB (`pacto_mis_assets`), no en el repo.
+- **Rueda de colores (pelo, piel, ojos, maquillaje)** (v99/v100) → `TINTE` (qué máscara/base va con cada pieza), `tinted()` (el teñido), `layersOf()` (arma las capas con sus `tints`) y `buildColores()`/`colorRow()` (la interfaz) en `creador.js`. Una pieza nueva se vuelve teñible agregándola a `TINTE`.
+- **Cuerpo de hombre (provisorio)** (v100) → `HOMBRE` y el principio de `raceBody()` en `creador.js`.
+- **Armadura que se pone sola según la clase** (v100) → `ARMADURA_CLASE` en `creador.js` (hoy vacío).
+- **Plurales por mayoría de género (aliadas/aliados)** (v100) → `mayoriaM()`, `hasMale()`, `gPr()` y `gtxt()` en `juego-01b-genero.js`.
+- **Género en la ficha del grupo** (v100) → `grupoUI()` en `juego-09-grupo-aldea.js`.
+- **⭐ Mis assets (subir PNG propios)** (v97; desde la v99 SIN detector automático: elegís el tipo y acomodás con 🔧) → `importarMios()` y `aLienzo()` en `creador.js`. Se guardan en IndexedDB (`pacto_mis_assets`), no en el repo.
 - **Listas de rostros/pelos/maquillaje** → usar siempre `FC(b)`, `HR(b)`, `MK(b)` y `AR()` (suman lo del cuerpo + Mis assets).
 - **El personaje de una raza petisa o grandota sale del tamaño equivocado en combate** → `compose()` en `creador.js` (manda `refH`) y `refAltura()` en `juego-02-rig-animacion.js`.
 - **HUD (Ronda, Oro, botones de abajo)** → `juego.css` (reglas `body.full.fsm …`) y `juego.html`.
@@ -75,3 +81,9 @@ La parte `?v=93` de los enlaces fuerza al navegador a bajar la versión nueva (a
 Cada cambio toca solo uno o dos archivos pequeños: subí únicamente los que te pase (con el mismo nombre
 reemplazan al anterior) y, si cambia la versión `?v=`, también `index.html`, `creador.html` y `juego.html`.
 Las imágenes nuevas van siempre dentro de `assets/`.
+
+## Género (v99)
+- **Selector de sexo** → pestaña Cuerpo del creador (`gSex`, `state.sex` "f"/"m"); viaja en el personaje como `sex` y el juego lo guarda en `fem` (`init()` de `juego-05-estado.js`). Un personaje viejo sin `sex` es mujer.
+- **Género de enemigos y NPC** → `mk()` llama a `genAsignar()` (`juego-01b-genero.js`): 50/50, salvo los de `GEN_FIJO` (jefes, Huevo, Abigail, Siri…). Para fijar el género de un personaje con identidad propia, agregarlo a `GEN_FIJO`.
+- **Textos** → `gtxt()` se aplica en cada línea de `vnPlay()` y en los mensajes de los paneles; para frases sueltas hay `gx(unidad, "femenino", "masculino")`. Para una palabra nueva con género, agregarla a los diccionarios de `juego-01b-genero.js`.
+- **El arte NO cambia con el sexo** (no hay arte de hombre todavía): solo nombres, textos, clases y razas.

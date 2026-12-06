@@ -39,7 +39,7 @@ function startRide(u) {
   necroSk = "ride";
   mode = "atk";
   $("info").textContent =
-    "Transportar: toca a la aliada que subirá contigo (Cancelar para volver).";
+    gtxt("Transportar: toca a la aliada que subirá contigo (Cancelar para volver).");
 }
 /** Ejecuta la acción de montar/desmontar. */
 async function doRide(t) {

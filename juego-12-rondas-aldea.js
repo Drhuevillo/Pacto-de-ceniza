@@ -367,7 +367,7 @@ function npcPanel(title, fill) {
       body = E("div", "display:grid;gap:10px");
     pn.append(gl, msg, body);
     const say = (t) => {
-      msg.textContent = t;
+      msg.textContent = gtxt(t, null, gDest());
     };
     const render = () => {
       body.replaceChildren();
@@ -399,7 +399,7 @@ function npcPanel(title, fill) {
   );
   pn.append(hd, msg, body);
   const say = (t, k) => {
-    msg.textContent = t;
+    msg.textContent = gtxt(t, null, gDest());
     sc.react(k || "ok");
   };
   const render = () => {
@@ -641,7 +641,7 @@ function curanderaUI() {
     body.append(E("div", "color:#cfe9c8", "«Descansen aquí, que el camino es largo.»"));
     body.append(
       B(
-        "Curar a todo el grupo — 25 oro (" + hurt.length + " heridas)",
+        "Curar a todo el grupo — 25 oro (" + hurt.length + (hurt.every(isF) ? " heridas)" : " heridos)"),
         () => {
           if (GOLD < 25) return say("No te alcanza el oro.", "fail");
           GOLD -= 25;
@@ -667,7 +667,7 @@ function curanderaUI() {
               if (GOLD < 40) return say("No te alcanza el oro.", "fail");
               GOLD -= 40;
               u.vamp = false;
-              say(u.name + " queda purificada.", "buy");
+              say(u.name + " queda " + gx(u, "purificada", "purificado") + ".", "buy");
               render();
             },
             GOLD < 40,
@@ -824,7 +824,7 @@ const promoDef = (k) => {
 };
 const promoName = (u) => {
   const d = u.promo && promoDef(u.promo);
-  return d ? d[1] : null;
+  return d ? promoN(u.promo, u) : null;
 };
 function promoApply(u, k, sgn) {
   const d = promoDef(k);
@@ -906,7 +906,7 @@ function papirosUI() {
         "color:#f0d58c",
         u.name +
           " · " +
-          (promoName(u) || (b ? b[0].toUpperCase() + b.slice(1) : "sin clase")) +
+          (promoName(u) || (b ? clsN(b, u) : "sin clase")) +
           " · Nv " +
           (u.lv || 1) +
           (u.promo ? " (tope 20)" : " (promociona en Nv 10)") +
@@ -916,7 +916,7 @@ function papirosUI() {
     );
     if (u.promo) {
       const d = promoDef(u.promo);
-      body.append(E("div", "color:#cfe9c8", d[1] + ": " + d[2]));
+      body.append(E("div", "color:#cfe9c8", promoN(u.promo, u) + ": " + gtxt(d[2])));
       const p = RETURN_PRICE;
       body.append(
         B(
@@ -981,19 +981,19 @@ function papirosUI() {
         E(
           "div",
           "margin-top:6px;color:" + (o[4] ? "#d6b3ff" : "#cfe9c8"),
-          "«" + o[1] + "» — " + o[2],
+          "«" + promoN(o[0], u) + "» — " + gtxt(o[2]),
         ),
       );
       body.append(
         B(
-          "Papiro de " + o[1] + " — " + p + " oro" + (o[4] ? " + 1 papiro prohibido" : ""),
+          "Papiro de " + promoN(o[0], u) + " — " + p + " oro" + (o[4] ? " + 1 papiro prohibido" : ""),
           () => {
             if (GOLD < p) return say("No te alcanza el oro.", "fail");
             GOLD -= p;
             if (o[4]) FORBID--;
             promote(u, o[0]);
             goldSet();
-            say(u.name + " se promociona a " + o[1] + ".", "buy");
+            say(u.name + " se promociona a " + promoN(o[0], u) + ".", "buy");
             render();
           },
           !ok || GOLD < p,

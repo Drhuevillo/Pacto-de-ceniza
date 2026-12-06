@@ -420,3 +420,10 @@ nav button[aria-current="true"] {
   flex: 1;
   font-size: 13px;
 }
+
+/* v99: filas de color libre */
+.cbox{margin-top:10px}
+.crow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.crow .rueda{width:44px;height:36px;padding:0;border:2px solid var(--gold);border-radius:6px;background:none;cursor:pointer}
+.crow .csw{width:30px;height:30px;border-radius:50%;border:2px solid #0008;background:var(--sw);cursor:pointer;padding:0}
+.crow .csw[aria-pressed="true"]{outline:3px solid var(--gold)}

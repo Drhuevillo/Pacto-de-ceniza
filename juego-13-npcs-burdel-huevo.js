@@ -1411,7 +1411,7 @@ function torreUI(npc, lead) {
         "small",
         "color:#f0d58c",
         same
-          ? "Elige a dos aliadas distintas."
+          ? gtxt("Elige a dos aliadas distintas.")
           : "Vínculo: " +
               BLN[L] +
               " (" +
@@ -1475,7 +1475,7 @@ function torreUI(npc, lead) {
 }
 /** Taberna. */
 function tabernaUI() {
-  npcPanel("TABERNA · PRISIONERAS", (body, render, say) => {
+  npcPanel("TABERNA · PRISIONER" + gPr("AS", "OS"), (body, render, say) => {
     campUI = () => render();
     const el = (t, c, x) => {
       const e = E(
@@ -1514,7 +1514,7 @@ function tabernaUI() {
 function campCuraExtra(body, render, say) {
   const ro = campRoster();
   if (ro.length < 2) return;
-  body.append(E("b", "color:#f0d58c", "Cuidados entre aliadas · 1 acción (" + CAMPA + ")"));
+  body.append(E("b", "color:#f0d58c", gtxt("Cuidados entre aliadas · 1 acción (" + CAMPA + ")")));
   if (cA >= ro.length) cA = 0;
   if (cB >= ro.length) cB = Math.min(1, ro.length - 1);
   const a = ro[cA],
@@ -1534,7 +1534,7 @@ function campCuraExtra(body, render, say) {
   body.append(
     B(
       same
-        ? "Elige a dos aliadas distintas"
+        ? gtxt("Elige a dos aliadas distintas")
         : a.name + " cura a " + b.name + " (+" + n + " PV · 1 acción)",
       () => {
         const bf = b.hp;

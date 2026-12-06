@@ -806,7 +806,7 @@ function vnPlay(bgKey, A, B, lines, done, opts) {
       setFx(tp, l[2]);
       emote(tp, l[3]);
     }
-    full = l[1];
+    full = gtxt(l[1], w >= 0 ? ppl[w] : null, w >= 0 ? ppl.find((_, k) => k !== w) : null);
     tx.textContent = "";
     nx.style.visibility = "hidden";
     typing = true;

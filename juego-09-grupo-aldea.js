@@ -364,7 +364,8 @@ function aldeaTab(bx) {
           " · Nv " +
           f.lv +
           " · " +
-          gn({ fem: true }, f.pers),
+          gn({ fem: true }, f.pers) +
+          " · ♀ Mujer", // v100: género asentado (las PNJ del campamento son todas mujeres)
       ),
     );
     c.append(
@@ -415,7 +416,7 @@ function aldeaTab(bx) {
         "color:#b8aa94",
         "Puesto: " +
           f.job +
-          (f.trade !== "none" ? " · Oficio: " + TRN[f.trade] + " — " + TRD[f.trade] : "") +
+          (f.trade !== "none" ? " · Oficio: " + TRN[f.trade] + " — " + gtxt(TRD[f.trade]) : "") +
           " · Le gusta: " +
           f.fav +
           " · No tolera: " +
@@ -498,14 +499,20 @@ function grupoUI(tab) {
           (u.leader ? "👑 " : "") +
             u.name +
             " · " +
-            (RN[u.race] || u.race || "?") +
-            (u.cls && CLS[u.cls] ? " · " + CLS[u.cls].n : u.role ? " · " + ROLE[u.role] : "") +
+            ((isF(u) ? RNF : RN)[u.race] || RN[u.race] || u.race || "?") +
+            (u.cls && CLS[u.cls] ? " · " + clsN(u.cls, u) : u.role ? " · " + ROLE[u.role] : "") +
             " · Nv " +
             (u.lv || 1),
         ),
       );
       const l = gEl("div", "display:flex;gap:8px;flex-wrap:wrap;align-items:center");
       l.append(
+        // v100: el género queda asentado en la ficha (va a importar mucho a futuro)
+        gEl(
+          "span",
+          "padding:2px 8px;border:1px solid #6a5a3a;border-radius:5px;background:rgba(40,30,20,.6)",
+          "Género: " + (isF(u) ? "♀ Mujer" : "♂ Hombre"),
+        ),
         gEl(
           "span",
           "padding:2px 8px;border:1px solid #6a5a3a;border-radius:5px;background:rgba(40,30,20,.6)",
@@ -552,7 +559,7 @@ function grupoUI(tab) {
             ", resiste " +
             AFFN[BEATS[affOf(u)]].toLowerCase() +
             ")" +
-            (u.trade !== "none" ? " · " + TRN[u.trade] + ": " + TRD[u.trade] : "") +
+            (u.trade !== "none" ? " · " + TRN[u.trade] + ": " + gtxt(TRD[u.trade]) : "") +
             (tn.length ? " · Tensión con: " + tn.join(", ") : ""),
         ),
       );
@@ -651,7 +658,7 @@ function grupoUI(tab) {
         const k = "prod:" + u.name;
         r.append(
           gBtn(
-            "Atender heridas (cura 25 % a todas)",
+            gtxt("Atender heridas (cura 25 % a todas)"),
             () => {
               al.forEach((x) => {
                 x.hp = Math.min(x.mhp, x.hp + Math.ceil(x.mhp * 0.25));
@@ -729,8 +736,8 @@ function grupoUI(tab) {
         "div",
         "color:#f0d58c",
         L
-          ? "👑 Líder actual: " + L.name + " — aliadas a ≤2 casillas de ella ganan +1 DEF."
-          : "No hay líder. Una líder da +1 DEF a las aliadas cercanas y su oficio da un beneficio extra.",
+          ? gtxt("👑 Líder actual: " + L.name + " — aliadas a ≤2 casillas de " + gx(L, "ella", "él") + " ganan +1 DEF.")
+          : gtxt("No hay líder. " + (hasMale() ? "Un" : "Una") + " líder da +1 DEF a las aliadas cercanas y su oficio da un beneficio extra."),
       ),
     );
     if (L && L.trade !== "none")
