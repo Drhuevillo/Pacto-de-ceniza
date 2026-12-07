@@ -1348,7 +1348,7 @@ function campBg() {
   IM.bg = IM.bgCamp;
   const P = ctr(5, 5);
   fx.push(
-    { t: "campfire", c: 5, r: 5, x: P.x, y: P.y + 8, l: 1e9, a: 0, sc: 0.55 },
+    // v103: la fogata ahora es un edificio quieto (juego-25); el efecto animado "campfire" queda guardado.
     {
       t: "amb",
       l: 1e9,
@@ -1477,7 +1477,7 @@ function torreUI(npc, lead) {
 }
 /** Taberna. */
 function tabernaUI() {
-  npcPanel("TABERNA · PRISIONER" + gPr("AS", "OS"), (body, render, say) => {
+  npcPanel("CÁRCEL · PRISIONER" + gPr("AS", "OS"), (body, render, say) => {
     campUI = () => render();
     const el = (t, c, x) => {
       const e = E(
@@ -1679,10 +1679,10 @@ const BLD = {
 };
 /** Más fondos JPG (se fusionan en CAMP_IMG al entrar al campamento). */
 const CAMPIMGS = {
-  gremio: "assets/5f02f19d1443c16f.jpg",
-  taberna2: "assets/a38fc28a97aeeaba.jpg",
-  botica: "assets/75c9dac3ba9f94d0.jpg",
-  forja: "assets/faa7121e0b9eadde.jpg",
-  pociones: "assets/ab7fc997d805c2db.jpg",
+  gremio: "assets/6e2ab20a3fc2d267.jpg",
+  taberna2: "assets/aee0a4425ba3d639.jpg",
+  botica: "assets/0695671c29d3ee71.jpg",
+  forja: "assets/df06a2038b5828c8.jpg",
+  pociones: "assets/a843e03e9c56393c.jpg",
 };
 /* ===== Paquetes de texto externos (se cargan desde un .txt, no viven en el juego) ===== */

@@ -12,10 +12,10 @@
  * ============================================================================ */
 /** Fondos JPG del campamento y escenas (mapa, gremio, taberna…). Rutas a assets/. */
 const CAMP_IMG = {
-  mapa: "assets/8b1c67f379cc940d.jpg",
-  taberna: "assets/6551add8e8ba1f4d.jpg",
-  torre: "assets/7dc29036f8072d20.jpg",
-  casa: "assets/0bc719e43abbe39f.jpg",
+  mapa: "assets/9114d5f1783be603.jpg",
+  taberna: "assets/c4b33197b0fb126f.jpg",
+  torre: "assets/b816044f9686e461.jpg",
+  casa: "assets/387a32171105d17a.jpg",
 };
 /** Estado de vínculos del campamento y variables de la pantalla de campamento. */
 const BOND = {};

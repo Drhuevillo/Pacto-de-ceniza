@@ -40,6 +40,22 @@ const DATA = {
   top: "assets/a383d86f777657e8.jpg",
   bot: "assets/09b2304f6f7c15a1.jpg",
   h6: "assets/2f66a48dee9a0b63.webp",
+  // v104: Fray Lazarus (cuerpo con llamas, capa de llamas para animar y retrato grande)
+  h8: "assets/85243f7310c857d7.webp",
+  h8f: "assets/292e629915b7bf3a.webp",
+  h8v: "assets/64e98093728cefc4.webp",
+  // v104: bandidos, los Cuervos Rojos (miran a la izquierda, como los enemigos)
+  bd_maton: "assets/0c6031a925804c92.webp",
+  bd_matona: "assets/d14d07cbba04faa7.webp",
+  bd_arquero: "assets/546f0b027df97121.webp",
+  bd_arquera: "assets/17ba06738e840584.webp",
+  bd_cuchillero: "assets/ef8620ca06d1b1c9.webp",
+  bd_cuchillera: "assets/3fefadd1b8a5be5b.webp",
+  // v106: Ondra Garra Blanca, la gigante (1,73 veces una humana) y su retrato grande
+  h9: "assets/98ba9debe48ef177.webp",
+  h9v: "assets/083600d8abb5869a.webp",
+  // v105: slime mujer. Nombre FIJO para poder cambiar el dibujo a mano (PNG 1280x1984, mirando a la izquierda)
+  m_slime_f: "assets/slime_mujer.png",
 };
 let S = 0.68;
 const W = 1408,

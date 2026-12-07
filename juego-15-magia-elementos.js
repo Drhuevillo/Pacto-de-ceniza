@@ -30,7 +30,7 @@ const SPRS = {};
     delete SPRS[k].u;
   }
 }
-/* ===== VFX elementales de Ilvara (dibujados por código, estilo contorno + capas de color) ===== */
+/* ===== VFX elementales de Ilvana (dibujados por código, estilo contorno + capas de color) ===== */
 const flm = (g, x, y, w, h, ph) => {
   g.beginPath();
   g.moveTo(x - w / 2, y);
@@ -383,7 +383,7 @@ function drawElem(f, k, g) {
     }
   }
 }
-/* ===== Hablar en batalla · reclutar · elementos (Ilvara) ===== */
+/* ===== Hablar en batalla · reclutar · elementos (Ilvana) ===== */
 /** Estado de la maga elemental (reclutada o no). */
 let MAGA = 0;
 WP.h7 = [
@@ -577,7 +577,7 @@ function magaScript(h, t, st, set) {
               [0, "Nadie decide por ti. Tú eliges cuándo y cómo usar tu magia.", "step"],
               [
                 1,
-                "Entonces cuenten conmigo. Me llamo Ilvara. Y no se acostumbren a que sea tan amable.",
+                "Entonces cuenten conmigo. Me llamo Ilvana. Y no se acostumbren a que sea tan amable.",
                 "hop",
                 "♪",
               ],
@@ -585,7 +585,7 @@ function magaScript(h, t, st, set) {
           : [
               [1, "Tomos, secretos... eso sí me interesa. Está bien, iré con ustedes.", "hop"],
               [0, "Bienvenida.", "step"],
-              [1, "Ilvara. Me llamo Ilvara.", "lean", "♪"],
+              [1, "Ilvana. Me llamo Ilvana.", "lean", "♪"],
             ];
       }
       set("again");
@@ -630,7 +630,7 @@ async function recruitMaga(t) {
   const P = ctr(t.c, t.r),
     hs = U.filter((u) => !u.team && !u.perm),
     avg = Math.max(1, Math.round(hs.reduce((s, u) => s + (u.lv || 1), 0) / Math.max(1, hs.length)));
-  t.name = "Ilvara";
+  t.name = "Ilvana";
   uniqueName(t);
   Object.assign(t, {
     team: 0,
@@ -671,12 +671,12 @@ async function recruitMaga(t) {
   t.hp = Math.max(1, Math.ceil(t.mhp * 0.7));
   t.hc = homeCell();
   MAGA = 1;
-  float(P.x, P.y - IM[t.img].height * S - 20, "¡Ilvara se une!", "#9dffb8");
+  float(P.x, P.y - IM[t.img].height * S - 20, "¡Ilvana se une!", "#9dffb8");
   ring(P.x, P.y + 8, 120, "157,255,184", 6, 0.7);
   for (let i = 0; i < 24; i++)
     burst(P.x, P.y - 60, ["#ff8a3a", "#8fd8ff", "#ffe66b"][i % 3], 1, 200);
   $("log").textContent =
-    "Ilvara se une al grupo (Nv " +
+    "Ilvana se une al grupo (Nv " +
     t.lv +
     "). Sus tomos: Fuego quema, Hielo ralentiza y Rayo salta al enemigo más cercano.";
   await sleep(900);
@@ -755,7 +755,7 @@ const AN_h7 = async (a, b, A, B, imp) => {
         y: top.y,
         s: f ? 3.2 : 2.8,
         mid: 1,
-        rot: f ? ang : ang + Math.PI,
+        rot: ang + Math.PI, // v106: la bola de fuego golpea con la base, no con la punta
         fps: 16,
         l: 9,
         a: 0,

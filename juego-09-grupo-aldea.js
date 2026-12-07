@@ -867,7 +867,7 @@ const AFFN = { fuego: "Fuego", hielo: "Hielo", rayo: "Rayo" },
     Vesper: "rayo",
     Roxy: "fuego",
     "Maga elfa": "hielo",
-    Ilvara: "hielo",
+    Ilvana: "hielo",
   },
   SPAFF = {
     lobo: "hielo",

@@ -98,6 +98,7 @@ const CLSM = {
   ladron: "Ladrón",
   domadora: "Domador",
   curandera: "Curandero",
+  arquera: "Arquero",
 };
 /** Nombre de la clase `id` para la unidad `u`. */
 function clsN(id, u) {

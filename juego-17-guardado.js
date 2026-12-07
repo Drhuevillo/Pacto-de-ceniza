@@ -45,6 +45,7 @@ function snapGame() {
     safedone: SAFEDONE,
     heroes: U.filter((u) => !u.team && !u.summ).map(unitSer),
     bench: BENCH.map(unitSer),
+    carcel: (typeof CARCEL !== "undefined" ? CARCEL : []).map(unitSer), // v103
   };
 }
 function svRead(k) {
@@ -89,6 +90,7 @@ function loadSnap(s) {
   };
   const hs = s.heroes.map(rebuild),
     bn = (s.bench || []).map(rebuild);
+  if (typeof CARCEL !== "undefined") CARCEL = (s.carcel || []).map(rebuild); // v103
   hideMenu();
   campReset();
   for (const k in s.bond) BOND[k] = s.bond[k];

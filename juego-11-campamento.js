@@ -326,7 +326,7 @@ function campUI() {
         ((ROUND + 1) % 5 === 0 ? "Se acerca un jefe. " : "") +
           "Al partir, cada integrante recupera la mitad de los PV que le falten." +
           (prisoners().length
-            ? " Hay " + prisoners().length + " prisioner" + gPr("as", "os") + " sin decidir: se liberarán."
+            ? " Hay " + prisoners().length + " prisioner" + gPr("as", "os") + " en la cárcel."
             : ""),
       ),
     );
@@ -655,7 +655,30 @@ const campParty = () =>
     ? SAVED.U.filter((u) => !u.team && !u.perm).concat(SAVED.bench)
     : U.filter((u) => !u.team && !u.perm).concat(BENCH);
 /** Lista de prisioneros. */
-const prisoners = () => (SAFE && SAVED ? SAVED.U : U).filter((u) => u.team && !u.perm && !u.noPris);
+/** v103: CÁRCEL. Las prisioneras ya no se liberan solas al partir: quedan presas varias rondas. */
+let CARCEL = [];
+const prisoners = () => (SAFE && SAVED ? SAVED.U : U).filter((u) => u.team && !u.perm && !u.noPris).concat(CARCEL);
+/** Al partir a la ronda: las prisioneras sin decidir pasan a la cárcel (salen del tablero). */
+function carcelGuardar() {
+  const L = SAFE && SAVED ? SAVED.U : U;
+  for (const u of L.filter((u) => u.team && !u.perm && !u.noPris)) {
+    L.splice(L.indexOf(u), 1);
+    u.presa = (u.presa || 0) + 1;
+    if (!CARCEL.includes(u)) CARCEL.push(u);
+  }
+  for (const u of CARCEL) u.presa = (u.presa || 0) + 0;
+}
+const carcelSacar = (u) => {
+  const i = CARCEL.indexOf(u);
+  if (i >= 0) CARCEL.splice(i, 1);
+};
+/** Precio de venta de una prisionera. */
+/** v105: eliminar a una presa (no hay venta ni canje de prisioneras, por decisión del creador). */
+function prisEliminar(u) {
+  rmU(u);
+  carcelSacar(u);
+  campMsg = u.name + " ya no volverá a molestar.";
+}
 function homeCell() {
   const used = new Set(
     U.filter((u) => !u.team)
@@ -727,6 +750,10 @@ function toAlly(u) {
 /** Recluta a un prisionero. */
 function prisRecruit(u) {
   CAMPA--;
+  if (CARCEL.includes(u)) {
+    carcelSacar(u);
+    (SAFE && SAVED ? SAVED.U : U).push(u);
+  }
   const n = u.name;
   toAlly(u);
   campMsg = u.name + " se une al grupo (Nv 1, con la mitad de sus PV).";
@@ -743,6 +770,7 @@ function prisRecruit(u) {
 /** Libera a un prisionero. */
 function prisRelease(u) {
   rmU(u);
+  carcelSacar(u);
   const hs = campParty().filter((z) => !z.rec);
   const h = hs[ri(0, hs.length - 1)];
   let t = u.name + " es " + gx(u, "liberada", "liberado") + ".";
@@ -767,7 +795,7 @@ function prisUI(pn, el, btn) {
   const pr = prisoners(),
     party = campParty(),
     full = party.length >= PCAP;
-  pn.append(el("b", "", "Prisioner" + gPr("as", "os") + " · Taberna"));
+  pn.append(el("b", "", "Prisioner" + gPr("as", "os") + " · Cárcel"));
   pn.append(
     el(
       "small",
@@ -776,7 +804,7 @@ function prisUI(pn, el, btn) {
         party.length +
         "/" +
         PCAP +
-        ". Reclutar cuesta 1 acción; liberar es gratis y deja una poción de agradecimiento. " + gPr("Las", "Los") + " que queden sin decidir se liberan al partir.",
+        ". Convencerla de unirse cuesta 1 acción; liberarla es gratis y deja una poción de agradecimiento; eliminarla la saca del juego. " + gPr("Las", "Los") + " que no decidas quedan presas en la cárcel.",
     ),
   );
   if (!pr.length) pn.append(el("small", "", "No hay prisioneras por ahora."));
@@ -809,7 +837,7 @@ function prisUI(pn, el, btn) {
     const r = el("div", "row");
     r.append(
       btn(
-        "Reclutar (1 acción)",
+        "Convencer de unirse (1 acción)",
         () => {
           prisRecruit(u);
           campUI();
@@ -820,6 +848,11 @@ function prisUI(pn, el, btn) {
         prisRelease(u);
         campUI();
       }),
+      btn("Eliminar", () => {
+        prisEliminar(u);
+        campUI();
+      }),
+      btn("Interrogar (pronto)", () => {}, true),
     );
     {
       const d = campParty().find(isDom);

@@ -279,11 +279,6 @@ function showSkills(u) {
 }
 
 const EFXI = {
-  niebla: "assets/99cfcb73b8115f1b.jpg",
-  runas: "assets/74c2945c177c5bcb.jpg",
-  horda: "assets/2462de897caafd96.jpg",
-  tornado: "assets/45621d2d42c06224.jpg",
-  mano: "assets/5f038b0761f1a6cd.jpg",
 };
 
 function fxImg(key, ms, o) {

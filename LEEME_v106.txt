@@ -1,0 +1,97 @@
+CAMBIOS v106 (acumulativo sobre la v102 publicada: trae v103, v104, v105 y lo nuevo)
+===================================================================================
+Si no subiste ninguna de las anteriores, no hace falta: esta las incluye.
+
+1) SUBIR (reemplazar) todo lo que viene en este zip, respetando la carpeta assets/.
+
+2) BORRAR del repo:
+   PLANTILLA_DIALOGO_LIBRE.txt
+   PARA_RONDA_estructuras_campamento.txt
+   y estas 57 imágenes (43 viejas sin uso + 14 de Pinterest, que pasan a tu carpeta de
+   referencias FUERA del juego):
+   assets/0494ccfd2d123893.webp
+   assets/073601da1f4981d3.webp
+   assets/0bc719e43abbe39f.jpg
+   assets/0fe539f01e9c7424.webp
+   assets/1d5817f5fb3b8fe0.webp
+   assets/1de7e71e27a1e14d.webp
+   assets/235ec7ca8309c640.webp
+   assets/2368fbca232cf8d9.webp
+   assets/2462de897caafd96.jpg
+   assets/28231c1ceb1dc6c1.webp
+   assets/32f4acd54818b621.webp
+   assets/33b2d043c8bbfaae.webp
+   assets/3be1cecf5e857350.webp
+   assets/3c18f0742c880da6.webp
+   assets/45621d2d42c06224.jpg
+   assets/4b0cdbcb82870d47.webp
+   assets/51dd3682a644fecb.webp
+   assets/5f02f19d1443c16f.jpg
+   assets/5f038b0761f1a6cd.jpg
+   assets/5fb32f31fdcfdd93.webp
+   assets/60996ca2b0215154.webp
+   assets/61a73c03b54b5b9f.webp
+   assets/6551add8e8ba1f4d.jpg
+   assets/68e7cff144f2bb40.webp
+   assets/6a3792dbc94474a7.webp
+   assets/745ca73f41c1eb7d.webp
+   assets/74c2945c177c5bcb.jpg
+   assets/75c9dac3ba9f94d0.jpg
+   assets/76b8e10503b90112.webp
+   assets/7dc29036f8072d20.jpg
+   assets/881fe2cf50bee0e7.webp
+   assets/8aceb1ae12660727.webp
+   assets/8b1c67f379cc940d.jpg
+   assets/8df299cb2ef3628d.webp
+   assets/8f050372b8274282.webp
+   assets/99cfcb73b8115f1b.jpg
+   assets/9c26c650f44456d7.webp
+   assets/a2c49fe772830458.webp
+   assets/a2d047a5308b45e4.webp
+   assets/a38fc28a97aeeaba.jpg
+   assets/a6a4c55ea259342a.webp
+   assets/ab7fc997d805c2db.jpg
+   assets/b11344d1eaacebf3.webp
+   assets/b1d170dc509a8872.webp
+   assets/b26c46341dcb9e91.webp
+   assets/c5ff8f6d6fb471d2.webp
+   assets/c8736cf493d5b310.webp
+   assets/d0f205a1c5b9fdcb.webp
+   assets/d35544a7da5cbf03.webp
+   assets/d7433962bfc8c436.webp
+   assets/dceb3c3fd7c9f30c.webp
+   assets/debbba5b008f7294.webp
+   assets/e3b58ee936c738fe.webp
+   assets/e7fb95f7c149dbeb.webp
+   assets/e8c1f35982430e00.webp
+   assets/faa7121e0b9eadde.jpg
+   assets/fd4892028b6836a6.webp
+
+3) En el creador, volvé a tocar Confirmar con tu personaje (guarda el retrato grande).
+4) Empezá una partida nueva para ver la mina.
+
+NUEVO EN LA v106
+- Página de edad: todo el juego es +18. "Soy menor" no deja entrar. Textos con "tú".
+- 9 fondos de escena propios, simples (dibujados con código), en lugar de los de Pinterest.
+- Mamporro, jefe de la mina. Roxy sale de Brasa (va a una región).
+- Orlana en Brasa, en el Gremio de Herreros, junto al tablón: responde preguntas.
+- Comida: 1 ración por heroína y ronda; sin comida, −5 % de vida. Se compra en el
+  mercado de Brasa y las misiones pagan raciones. Al salir de la mina: 3 rondas.
+- Día y noche: mañana, tarde y noche cambian cada ronda (color del tablero).
+- Barra de arriba: día, lugar, comida, diario, mochila, mapa y opciones.
+- Opciones: tamaño de texto y alto contraste.
+- Escenas: Atrás, Auto e Historial.
+- ONDRA GARRA BLANCA, la gigante: misión urgente apenas llegás a Brasa; al bajarle el 75 % de
+  la vida se da cuenta de que hay un hombre en el grupo (charla distinta para tu personaje
+  hombre, Lazarus u otro) y se une. Golpe que salpica y empuja. Evento obligatorio.
+- Animaciones propias por clase: Exorcista (onda sagrada / charco que brilla), Ladrona (humo y
+  aparece detrás), Caballería (carga con polvo), Arquera (flecha con estela verde), Gigante
+  (garrotazo al piso), bandidos matón y cuchillero. La bola de fuego ya golpea con la base.
+- Trucos ⏭ y 🏘 ocultos: escribir ELECTROBUGALOO (en celular: tocar 5 veces "Oro").
+
+DE ANTES (incluido)
+- v105: slime mujer (assets/slime_mujer.png, nombre fijo para cambiarla a mano),
+  cárcel sin venta (convencer, liberar, eliminar, interrogar pronto).
+- v104: Fray Lazarus, Isolde vampira, Cuervos Rojos.
+- v103: mina, Shivalva, Ilvana, Brasa, misiones, Vesper Penitente, fogata, cárcel,
+  burdel con Marta, retrato nítido, Arquera, Brunna y Roxy humanas.

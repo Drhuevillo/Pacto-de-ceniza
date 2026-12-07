@@ -208,9 +208,9 @@ const HM = {
   h1: ["humano", "curandera"],
   h2: ["elfo", "arquera"],
   h3: ["humano", "espadachina"],
-  h4: ["enano", "tanque"],
+  h4: ["humano", "tanque"], // v103: Brunna es humana
   h5: ["demonio", "especial"],
-  h6: ["orco", "striker"],
+  h6: ["humano", "striker"], // v103: Roxy es humana
 };
 const RN = {
   humano: "Humano",
@@ -405,6 +405,19 @@ const CLS = {
     L: [
       ["Guantes de combate", "Guantes de hierro", "Guantes de acero", "Guantes rúnicos"],
       ["Botas de combate", "Botas de hierro", "Botas de acero", "Botas rúnicas"],
+    ],
+  },
+  arquera: {
+    n: "Arquera",
+    sk: "Flecha rúnica",
+    m: { hp: -1, def: -1, rng: 1 },
+    w: [
+      { n: "Arco corto", k: "larga", a: 0, m: 1, d: 0, p: 0.05 },
+      { n: "Arco largo", k: "larga", a: 1, m: 0, d: -1, p: 0, r: 1 },
+    ],
+    L: [
+      ["Arco corto", "Arco corto de tejo", "Arco corto élfico", "Arco del Alba"],
+      ["Arco largo", "Arco largo de tejo", "Arco largo rúnico", "Arco del Cazador"],
     ],
   },
   curandera: {

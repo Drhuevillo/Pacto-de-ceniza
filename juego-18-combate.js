@@ -1130,15 +1130,18 @@ async function strike(a, b, counter, mul = 1, dbl) {
     }
   };
   await AN[
-    a.team || a.rec
+    (typeof animDe === "function" && animDe(a)) ||
+    (a.team || a.rec
       ? a.anim || "sk"
       : isDom(a) && (bInit(a), bcur(a)) && !bcur(a).dead
         ? "dom"
         : a.cls === "striker"
           ? "h6"
+          : a.cls === "arquera" || (a.img === "h8" && (wb(a).k || "") === "larga")
+            ? "kn"
           : AN[a.img]
             ? a.img
-            : "h0"
+            : "h0")
   ](a, b, A, B, imp);
   Object.assign(a, HOME, { tint: null });
   a.ex = null;

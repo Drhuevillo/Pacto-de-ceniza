@@ -138,13 +138,24 @@ window.IMO = {};
 /** Escala todos los sprites a la altura estándar (342 px) para que héroes y enemigos tengan proporciones coherentes. */
 function normSizes() {
   const T = refAltura();
-  for (const k of ["h0", "h1", "h2", "h3", "h4", "h5", "h6", "h7"]) {
+  for (const k of ["h0", "h1", "h2", "h3", "h4", "h5", "h6", "h7", "h8"]) {
     const im = IM[k];
     if (!im) continue;
     const b = opaqueBox(im, 8);
     if (!b) continue;
-    const f = T / (b.y1 - b.y0 + 1);
+    // v104: a Lazarus se lo mide sin las llamas (suman un 5,5 % de alto sobre la calavera)
+    const f = T / ((b.y1 - b.y0 + 1) * (k === "h8" ? 0.945 : 1));
     if (Math.abs(f - 1) < 0.01) continue;
+    if (k === "h8" && IM.h8f) {
+      const cf = document.createElement("canvas");
+      cf.width = Math.round(im.width * f);
+      cf.height = Math.round(im.height * f);
+      const xf = cf.getContext("2d");
+      xf.imageSmoothingEnabled = true;
+      xf.imageSmoothingQuality = "high";
+      xf.drawImage(IM.h8f, 0, 0, cf.width, cf.height);
+      IM.h8f = cf;
+    }
     const c = document.createElement("canvas");
     c.width = Math.round(im.width * f);
     c.height = Math.round(im.height * f);
@@ -180,11 +191,17 @@ function normSizes() {
     "m_lobo",
     "m_slime",
     "m_minotauro",
+    "bd_maton",
+    "bd_matona",
+    "bd_arquero",
+    "bd_arquera",
+    "bd_cuchillero",
+    "bd_cuchillera",
   ]) {
     const im = IM[k];
     if (!im) continue;
     const FF =
-      k === "kn" || k === "eld" ? T / im.height : k === "m_minotauro" ? (T * 1.55) / im.height : F;
+      k === "kn" || k === "eld" || k.startsWith("bd_") ? T / im.height : k === "m_minotauro" ? (T * 1.55) / im.height : F;
     const c = document.createElement("canvas");
     c.width = Math.round(im.width * FF);
     c.height = Math.round(im.height * FF);

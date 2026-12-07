@@ -616,14 +616,17 @@ function vnPlay(bgKey, A, B, lines, done, opts) {
   if (!$("vnCss")) {
     const s = document.createElement("style");
     s.id = "vnCss";
-    s.textContent = VNCSS + VNCSS2;
+    s.textContent =
+      VNCSS +
+      VNCSS2 +
+      '#vn .vbt{position:absolute;top:1.6vh;right:calc(1.6vw + 9.5em);display:flex;gap:6px;z-index:5}#vn .vb{padding:.8vh 1vw;border:2px solid #9ed2e6;background:rgba(14,40,56,.8);color:#eaf8ff;font:800 clamp(11px,2vh,16px) "Courier New",monospace;border-radius:4px;cursor:pointer}#vn .vb.on{background:#9ed2e6;color:#0e2838}#vn.menu .vbt{display:none}#vn .vhl{position:absolute;inset:6vh 8vw;z-index:9;overflow:auto;padding:14px 18px;border:2px solid #9ed2e6;border-radius:8px;background:rgba(10,20,30,.94);color:#eaf8ff;font:15px/1.45 Georgia,serif}#vn .vhl b{color:#9ed2e6}#vn .vhl p{margin:0 0 8px}';
     document.head.append(s);
   }
   ov = document.createElement("div");
   ov.id = "vn";
   const src = CAMP_IMG[bgKey];
   ov.innerHTML =
-    '<div class="bgb"></div><div class="bgs"></div><div class="vig"></div><div class="ttl"></div><button class="sk" type="button">Saltar ⏭</button>';
+    '<div class="bgb"></div><div class="bgs"></div><div class="vig"></div><div class="ttl"></div><button class="sk" type="button">Saltar ⏭</button><div class="vbt"><button type="button" class="vb vbk" title="Línea anterior">◀ Atrás</button><button type="button" class="vb vau" title="Avance automático">Auto</button><button type="button" class="vb vhi" title="Releer lo dicho">📜</button></div>';
   ov.querySelector(".bgb").style.backgroundImage = "url(" + src + ")";
   ov.querySelector(".bgs").style.backgroundImage = "url(" + src + ")";
   ov.querySelector(".ttl").textContent = opts.title || "";
@@ -705,6 +708,9 @@ function vnPlay(bgKey, A, B, lines, done, opts) {
     tx = box.querySelector(".tx"),
     nx = box.querySelector(".nx");
   let i = -1,
+    hist = [],
+    auto = false,
+    listo = 0,
     typing = false,
     tm = 0,
     full = "",
@@ -807,6 +813,8 @@ function vnPlay(bgKey, A, B, lines, done, opts) {
       emote(tp, l[3]);
     }
     full = gtxt(l[1], w >= 0 ? ppl[w] : null, w >= 0 ? ppl.find((_, k) => k !== w) : null);
+    hist[i] = { n: nm.textContent, t: full };
+    hist.length = i + 1;
     tx.textContent = "";
     nx.style.visibility = "hidden";
     typing = true;
@@ -818,6 +826,7 @@ function vnPlay(bgKey, A, B, lines, done, opts) {
       if (n >= full.length) {
         clearInterval(tm);
         typing = false;
+        listo = performance.now();
         nx.style.visibility = "visible";
       }
     }, 26);
@@ -872,6 +881,61 @@ function vnPlay(bgKey, A, B, lines, done, opts) {
   ov.querySelector(".sk").onclick = (e) => {
     e.stopPropagation();
     end();
+  };
+  // v106: Atrás, Auto e Historial (como en las novelas visuales)
+  const vbk = ov.querySelector(".vbk"),
+    vau = ov.querySelector(".vau"),
+    vhi = ov.querySelector(".vhi");
+  vbk.onclick = (e) => {
+    e.stopPropagation();
+    if (fin || i <= 0) return;
+    let j = i - 1;
+    while (j >= 0 && lines[j].ch) j--;
+    if (j < 0) return;
+    const c = ov.querySelector(".chs");
+    if (c) c.remove();
+    clearInterval(tm);
+    typing = false;
+    i = j - 1;
+    adv();
+  };
+  vau.onclick = (e) => {
+    e.stopPropagation();
+    auto = !auto;
+    vau.classList.toggle("on", auto);
+    listo = performance.now();
+  };
+  const autoT = setInterval(() => {
+    if (fin || !document.body.contains(ov)) {
+      clearInterval(autoT);
+      return;
+    }
+    if (!auto || typing || ov.querySelector(".chs") || ov.querySelector(".vhl")) return;
+    if (performance.now() - listo > 1300 + full.length * 25) adv();
+  }, 250);
+  vhi.onclick = (e) => {
+    e.stopPropagation();
+    const old = ov.querySelector(".vhl");
+    if (old) {
+      old.remove();
+      return;
+    }
+    const h = document.createElement("div");
+    h.className = "vhl";
+    h.innerHTML = '<p style="text-align:right;opacity:.7">Toca para cerrar</p>';
+    hist.filter(Boolean).forEach((x) => {
+      const p = document.createElement("p"),
+        b = document.createElement("b");
+      b.textContent = x.n + ": ";
+      p.append(b, document.createTextNode(x.t));
+      h.append(p);
+    });
+    h.onclick = (ev) => {
+      ev.stopPropagation();
+      h.remove();
+    };
+    ov.append(h);
+    h.scrollTop = h.scrollHeight;
   };
   requestAnimationFrame(() => {
     ov.classList.add("on");

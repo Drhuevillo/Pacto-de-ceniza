@@ -19,7 +19,13 @@ let ROUND = 1,
   SAFEDONE = false;
 /** Multiplicador por racha. */
 const streakMul = () => 1 + 0.2 * STREAK,
-  isBossRound = () => ROUND % 5 === 0;
+  // v103: en la mina el jefe es en la ronda 4; después de la mina, la ronda 5 es normal (juego-25)
+  isBossRound = () => {
+    const h = typeof HIST !== "undefined" && HIST ? HIST.fase : "nuevo";
+    if (h === "mina") return ROUND === 4;
+    if (h !== "nuevo" && ROUND === 5) return false;
+    return ROUND % 5 === 0;
+  };
 /** Nombre del jefe de la ronda (hay jefe cada 5 rondas). */
 const bossName = (pk) => (pk < 6 ? MBOSS[pk].n : "Rey Esqueleto");
 function goldSet() {
@@ -133,6 +139,7 @@ function startNextRound(rest) {
     go = () => {
       const c = $("camp");
       if (c) c.hidden = true;
+      if (typeof carcelGuardar === "function") carcelGuardar(); // v103: quedan presas
       nextStage(rest);
     };
   if (next % 5 !== 0) {
@@ -793,20 +800,7 @@ const PROMO = {
       "Cura y pega con luz (más daño a no-muertos y demonios). Cura menos, más movimiento y velocidad.",
       { atk: 4, spd: 2, mov: 1 },
     ],
-    [
-      "invocador",
-      "Invocador (Necromante)",
-      "SECRETA. Levanta hasta 3 esqueletos aliados por combate. Menos daño propio, más ejército.",
-      { atk: -1, hp: 2 },
-      1,
-    ],
-    [
-      "lich",
-      "Señor de la Muerte (Lich)",
-      "SECRETA. Daño oscuro y roba vida (30 %). Solo 1 esqueleto, pero más fuerte.",
-      { atk: 4, hp: -2, def: 1 },
-      1,
-    ],
+    // v103: Necromante descartado (se sacaron las promociones secretas Invocador y Lich)
   ],
 };
 const PROMO_PRICE = {
@@ -1005,10 +999,10 @@ function papirosUI() {
   });
 }
 /** Gestor de escuadra. */
-function gestorUI() {
-  npcPanel("INTENDENTA · INVENTARIO", (body, render, say) => {
+function pasarObjetosUI() {
+  npcPanel("FOGATA · PASAR OBJETOS", (body, render, say) => {
     // v101: piloto del diálogo libre (juego-23-dialogo-libre.js + dialogo-datos.js)
-    if (window.DIALOGO_LIBRE && NSC) body.append(B("💬 Hablar libremente", () => dialogoLibre("gestor", gestorUI)));
+    // v103: el botón "Hablar libremente" se sacó hasta que se defina el diálogo con opciones
     const R = safeRoster();
     gA = Math.min(gA, R.length - 1);
     gB = Math.min(gB, R.length - 1);

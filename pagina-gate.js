@@ -29,16 +29,21 @@
       SH +
       '<span>Age Gate</span></div><div class="gpan"><div style="margin-top:8px">' +
       WA +
-      '</div><h2>¿Sos mayor de 18 años?</h2><p>Debes ser mayor de 18 años para el modo NSFW.</p><button class="gbtn ok" id="gYes" type="button">✔ Soy mayor de 18</button><button class="gbtn no" id="gNo" type="button">✚ Soy menor de 18</button><small>Al continuar, aceptas nuestros Términos y Política de Privacidad.</small></div></div>';
+      '</div><h2>¿Eres mayor de 18 años?</h2><p>El Pacto de Ceniza es un juego para mayores de 18 años, también en su versión suave.</p><button class="gbtn ok" id="gYes" type="button">✔ Soy mayor de 18</button><button class="gbtn no" id="gNo" type="button">✚ Soy menor de 18</button><small>Al continuar confirmas que tienes 18 años o más.</small></div></div>';
     G.style.display = "flex";
     document.getElementById("gYes").onclick = () => {
       gs("pacto_age", "adult");
       mode(false);
     };
     document.getElementById("gNo").onclick = () => {
-      gs("pacto_age", "minor");
-      gs("pacto_mode", "sfw");
-      mode(false);
+      // v106: todo el juego es +18; a los menores no se los deja entrar (no se guarda nada)
+      G.innerHTML =
+        '<div class="gw"><div class="gban">' +
+        SH +
+        '<span>Solo +18</span></div><div class="gpan"><div style="margin-top:8px">' +
+        WA +
+        '</div><h2>Este juego es para mayores de 18 años</h2><p>No puedes jugarlo. Gracias por tu honestidad.</p></div></div>';
+      G.style.display = "flex";
     };
   }
   function mode(canClose) {
@@ -46,7 +51,7 @@
     G.innerHTML =
       '<div class="gw wide"><div class="gban">' +
       SH +
-      '<span>Elegí tu modo de juego</span></div><div class="gsub">Selecciona la experiencia que prefieres jugar</div><div class="gcards"><div class="gcard"><div class="grib">SFW - Para todo público</div><div class="gicons">🛡📷💬</div><ul><li>Diálogos suaves</li><li>Sprites censurados</li><li>Sin escenas íntimas</li><li>Streameable</li></ul><button class="gbtn" id="gS" type="button">Seleccionar SFW</button></div><div class="gcard pk"><div class="grib">NSFW - Solo +18</div><div class="gicons">❤🔒</div><ul><li>Diálogos completos</li><li>Sprites completos</li><li>Escenas íntimas</li><li>Mecánicas desbloqueadas</li></ul><button class="gbtn pk" id="gN" type="button"' +
+      '<span>Elige tu modo de juego</span></div><div class="gsub">Selecciona la experiencia que prefieres jugar</div><div class="gcards"><div class="gcard"><div class="grib">SFW - Versión suave</div><div class="gicons">🛡📷💬</div><ul><li>Diálogos suaves</li><li>Sprites censurados</li><li>Sin escenas íntimas</li><li>Para mostrar en directo</li></ul><button class="gbtn" id="gS" type="button">Seleccionar SFW</button></div><div class="gcard pk"><div class="grib">NSFW - Solo +18</div><div class="gicons">❤🔒</div><ul><li>Diálogos completos</li><li>Sprites completos</li><li>Escenas íntimas</li><li>Mecánicas desbloqueadas</li></ul><button class="gbtn pk" id="gN" type="button"' +
       (minor ? " disabled" : "") +
       ">" +
       (minor ? "Requiere +18" : "Seleccionar NSFW") +
@@ -73,5 +78,5 @@
   addEventListener("message", (e) => {
     if (e.data && e.data.type === "PACTO_CONTENT") mode(true);
   });
-  if (!gs("pacto_age") || !gs("pacto_mode")) age();
+  if (!gs("pacto_age") || gs("pacto_age") === "minor" || !gs("pacto_mode")) age();
 })();

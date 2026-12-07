@@ -341,6 +341,9 @@ function drawU(u, now) {
   // v102: efectos de raza animados del personaje (llamas, chispas, vapor frío)
   if (u.img === "custom" && !u.pile && typeof dibujarFxRaza === "function")
     dibujarFxRaza(u, x, y, u.scx * ivx, u.scy * iv, now, u.alpha * (u.done && u.alive ? 0.55 : 1) * (u._fade === undefined ? 1 : u._fade));
+  // v104: llamas animadas de Fray Lazarus (juego-25)
+  if (u.img === "h8" && !u.pile && typeof dibujarLlamasH8 === "function")
+    dibujarLlamasH8(u, x, y, u.scx * ivx, u.scy * iv, now, u.alpha * (u.done && u.alive ? 0.55 : 1) * (u._fade === undefined ? 1 : u._fade));
   if (u.npc && u.alive) {
     g.save();
     g.globalAlpha = 1;

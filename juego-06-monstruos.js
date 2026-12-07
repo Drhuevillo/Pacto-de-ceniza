@@ -335,7 +335,7 @@ const PF = {
     f: "perderme a mí misma cuando llega la sed",
     t: "Qué encantador.",
   },
-  Ilvara: {
+  Ilvana: {
     h: "coleccionar tomos antiguos",
     d: "dominar los tres elementos sin que nadie le dé órdenes",
     f: "que otra persona decida por ella",

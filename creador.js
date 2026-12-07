@@ -803,6 +803,18 @@ const CLASSES = [
     pend: "Armaduras ligeras.",
   },
   {
+    id: "arquera",
+    n: "Arquera",
+    m: { hp: -1, def: -1, rng: 1 },
+    sk: "Flecha rúnica",
+    w: [
+      { n: "Arco corto", k: "larga", a: 0, m: 1, d: 0, p: 0.05 },
+      { n: "Arco largo", k: "larga", a: 1, m: 0, d: -1, p: 0, r: 1 },
+    ],
+    pd: "Ataca de lejos (2 casillas, 3 con el arco largo) y pega bien en línea. Frágil si la alcanzan. Arco corto (más preciso) o arco largo (más alcance y daño, menos defensa).",
+    pend: "Promociones y armaduras ligeras. Su arco todavía no aparece en el sprite.",
+  },
+  {
     id: "curandera",
     n: "Curandera",
     m: { hp: -2, atk: -1 },
@@ -1519,12 +1531,50 @@ function compose() {
     };
     const petras = {};
     capasPetra.forEach((x, i) => (petras[x[0]] = salida(cPetras[i])));
+    // v103: versión grande para el retrato de la novela visual (la chica se estiraba y se veía pixelada)
+    const kG = Math.min(k * 3, 640 / w, 1),
+      grande = (c) => {
+        const out = document.createElement("canvas");
+        out.width = Math.round(w * kG);
+        out.height = Math.round(h * kG);
+        const o = out.getContext("2d");
+        o.imageSmoothingEnabled = true;
+        o.imageSmoothingQuality = "high";
+        o.drawImage(c, minX, minY, w, h, 0, 0, out.width, out.height);
+        return out.toDataURL("image/png");
+      };
+    const petrasG = {};
+    capasPetra.forEach((x, i) => (petrasG[x[0]] = grande(cPetras[i])));
     return {
+      big: grande(cBase),
+      petrasBig: capasPetra.length ? petrasG : null,
       png: salida(cBase),
       fx: cFx ? salida(cFx) : null,
       petras: capasPetra.length ? petras : null,
       refH: b.race ? Math.round(HUMANO_H * k) : null,
     };
+  });
+}
+/** v103: guarda el retrato grande en IndexedDB (en localStorage no entra). */
+function retratoGuardar(v) {
+  return new Promise((ok) => {
+    try {
+      const rq = indexedDB.open("pacto_retratos", 1);
+      rq.onupgradeneeded = () => rq.result.createObjectStore("img");
+      rq.onerror = () => ok(false);
+      rq.onsuccess = () => {
+        try {
+          const tx = rq.result.transaction("img", "readwrite");
+          tx.objectStore("img").put(v, "retrato");
+          tx.oncomplete = () => ok(true);
+          tx.onerror = () => ok(false);
+        } catch (e) {
+          ok(false);
+        }
+      };
+    } catch (e) {
+      ok(false);
+    }
   });
 }
 $("ok").onclick = async () => {
@@ -1568,6 +1618,7 @@ $("ok").onclick = async () => {
       localStorage.setItem("custom_tactical_character", JSON.stringify(Object.assign({}, character, { pngPetras: null, pngFx: null })));
     }
     saved = JSON.parse(JSON.stringify(state));
+    await retratoGuardar({ base: made.big, petras: made.petrasBig, firma: png.length });
     parent.postMessage({ type: "CUSTOM_CHARACTER_READY", character }, "*");
     $("status").textContent = "Personaje confirmado y enviado al combate.";
   } catch (e) {
