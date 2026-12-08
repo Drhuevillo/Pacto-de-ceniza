@@ -1,0 +1,18 @@
+EL PACTO DE CENIZA · v111 (solo los cambios desde la v110)
+
+Cómo se sube:
+1. Primero tiene que estar cargada la v110.
+2. Descomprimí este zip encima, reemplazando los archivos.
+3. No borra nada: solo agrega y reemplaza.
+
+Qué trae:
+- Mapa con viaje rápido (estilo Summertime Saga): mina, Brasa, campamento y camino del bosque. Ya no quedás trabado entre la mina y el campamento.
+- Brasa por escenas: plaza, fachadas e interiores (gremio, fragua, taberna, mercado, casa de Doña Remedios). La gente cambia según la hora.
+- Robar de noche con la ladrona y cortejar a la comerciante antes de que abra.
+- NPC nuevos: Brann con su arte, Orvel, Lysa, la striker Maru, el petravaraniense Ossk (con misión), Avy, Huevo nuevo (surtido cada viernes) y un inquisidor en la plaza.
+- Hilda, tanque reclutable en la taberna a la tarde.
+- Pechera: todos los tanques se la pueden sacar en batalla y usarla de escudo (+1 movimiento, −2 defensa). Gasta el turno.
+- Patrullas de la Santa Espina en el camino desde el día 3 (5 rangos).
+- Arreglos: Ondra ya no desaparece si se le acaba el tiempo o usás ⏭, siempre aparece "Ir a Brasa", y los monstruos grandes reclutados (Mamporro) se ven de tamaño normal.
+
+Nombres provisorios: Hilda, Maru y Ossk. Se cambian cuando quieras.

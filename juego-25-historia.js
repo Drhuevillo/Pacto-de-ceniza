@@ -1998,8 +1998,10 @@ const MOMENTOS = [
   ["Tarde", "🌇", "sepia(.18) saturate(1.1)"],
   ["Noche", "🌙", "brightness(.68) saturate(.8) hue-rotate(-12deg)"],
 ];
-const momento = () => MOMENTOS[(Math.max(1, ROUND) - 1) % 3];
-const diaN = () => Math.floor((Math.max(1, ROUND) - 1) / 3) + 1;
+// v111: viajar por el mapa también hace pasar el tiempo (HIST.tAdv)
+const tiempoN = () => Math.max(1, ROUND) - 1 + ((HIST && HIST.tAdv) || 0);
+const momento = () => MOMENTOS[tiempoN() % 3];
+const diaN = () => Math.floor(tiempoN() / 3) + 1;
 function luzDia() {
   const c = $("c");
   if (c) c.style.filter = momento()[2] === "none" ? "" : momento()[2];
@@ -2007,6 +2009,7 @@ function luzDia() {
 
 /* ---------- Barra de arriba: día, lugar, comida y botones ---------- */
 function lugarAct() {
+  if (typeof ESC !== "undefined" && ESC.cur) return ESC.cur === "mapa" ? "Mapa" : "Brasa";
   if (SAFE) return PUEBLO ? "Brasa" : "Campamento";
   if (!HIST || HIST.fase === "mina" || HIST.fase === "nuevo") return "Mina";
   return MISION && MISION.estado === "jugando" ? "Misión" : "Camino";

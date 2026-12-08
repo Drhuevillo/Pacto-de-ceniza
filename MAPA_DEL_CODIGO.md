@@ -92,3 +92,10 @@ Las imágenes nuevas van siempre dentro de `assets/`.
 - **Género de enemigos y NPC** → `mk()` llama a `genAsignar()` (`juego-01b-genero.js`): 50/50, salvo los de `GEN_FIJO` (jefes, Huevo, Abigail, Siri…). Para fijar el género de un personaje con identidad propia, agregarlo a `GEN_FIJO`.
 - **Textos** → `gtxt()` se aplica en cada línea de `vnPlay()` y en los mensajes de los paneles; para frases sueltas hay `gx(unidad, "femenino", "masculino")`. Para una palabra nueva con género, agregarla a los diccionarios de `juego-01b-genero.js`.
 - **El arte NO cambia con el sexo** (no hay arte de hombre todavía): solo nombres, textos, clases y razas.
+
+## Archivos nuevos v107–v111
+- `juego-26-v107.js` → dificultad, cámara, jefe presentado, carteles de Brasa, opciones, caras de Shivalva.
+- `juego-27-sonido.js` → música generada por código y efectos; botón de silencio.
+- `juego-28-biblioteca.js` → libros de lore (creerle / no creerle), prejuicios y debilidades, ánimo, precios del campamento, arreglos de Ondra y de "Ir a Brasa".
+- `juego-29-escenas.js` (v111) → mapa con viaje rápido estilo Summertime Saga: plaza de Brasa, fachadas e interiores, NPC según la hora (`npcsDe`), frases según hora/raza/género (`LINEAS`), robar de noche y cortejar a la comerciante.
+- `juego-30-npcs.js` (v111) → NPC nuevos (Brann, Orvel, Lysa, Maru, Ossk, Avy, Huevo, inquisidor), gente en la plaza (`PLAZA_GENTE`), la tanque Hilda, la pechera de los tanques (`PECH`) y los 5 rangos de la Santa Espina (`INQ`).

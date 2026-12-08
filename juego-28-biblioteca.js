@@ -507,3 +507,101 @@ window.huevoTalk = function (h, t) {
     floorDirty = true;
   }, 300);
 };
+
+/* ===================== 6. ARREGLOS (probados el 8/12) ===================== */
+// a) Monstruos grandes reclutados (por ejemplo Mamporro desde la cárcel): se dibujaban gigantes.
+//    En el grupo miden como mucho 1,35 veces un personaje (Ondra, la gigante, mide 1,73: sigue siendo la más alta).
+const RECLUTA_MAX = 1.35;
+{
+  const _d = window.drawU;
+  window.drawU = function (u, now) {
+    const im = u && IM[u.img];
+    if (!u || u.team || u.npc || !im || u.img === "h9" || u.gigante || !im.height) return _d.apply(this, arguments);
+    const tope = refAltura() * RECLUTA_MAX;
+    if (im.height <= tope) return _d.apply(this, arguments);
+    const s0 = S;
+    S = (s0 * tope) / im.height;
+    try {
+      return _d.apply(this, arguments);
+    } finally {
+      S = s0;
+    }
+  };
+}
+// b) Ondra: si la misión terminaba por tiempo (aguantar 5 turnos) o con el ⏭ de pruebas, el texto decía
+//    que se unía pero ella desaparecía. Ahora la pelea con Ondra no se corta por tiempo, el ⏭ dispara
+//    su rendición, y si igual termina sin el evento, se une al grupo de todos modos.
+{
+  const _ce = window.checkEnd;
+  window.checkEnd = function () {
+    if (MISION && MISION.esp === "ondra" && MISION.estado === "jugando" && MISION.tipo === "aguantar") MISION.tipo = "ondra";
+    return _ce.apply(this, arguments);
+  };
+  const sk = $("skipCamp");
+  if (sk) {
+    const viejo = sk.onclick;
+    sk.onclick = (e) => {
+      const o = U.find((u) => u.ondraEv && u.alive);
+      if (o && MISION && MISION.esp === "ondra" && typeof ondraSeRinde === "function") {
+        busy = false;
+        hideMenu();
+        o.hp = Math.ceil(o.mhp * 0.25);
+        ondraSeRinde(o);
+        return;
+      }
+      return viejo && viejo.call(sk, e);
+    };
+  }
+  const _mc = window.misionCerrar;
+  window.misionCerrar = function () {
+    const esOndra = MISION && MISION.esp === "ondra",
+      o = esOndra ? MISION.ondra || U.find((u) => u.ondraEv) : null;
+    const r = _mc.apply(this, arguments);
+    if (esOndra && HIST.ondra !== 2) {
+      HIST.ondra = 2;
+      if (o) {
+        o.ondraEv = false;
+        o.team = 0;
+        o.img = "h9";
+        o.alive = true;
+        o.alpha = 1;
+        o.boss = false;
+        o.hp = Math.max(1, Math.ceil(o.mhp * 0.5));
+        if (!U.includes(o)) U.push(o);
+      }
+    }
+    return r;
+  };
+}
+// c) "Ir a Brasa" no aparecía después de algunas rondas (Tomás quedó atrapado entre la mina y el
+//    campamento usando el ⏭). Red de seguridad: si ya pasaste por Brasa, el botón siempre aparece,
+//    aunque otra parte del cierre de ronda falle; y si la fase quedó mal, se corrige.
+{
+  const _rw = window.roundWon;
+  window.roundWon = function () {
+    let r, err;
+    try {
+      r = _rw.apply(this, arguments);
+    } catch (e) {
+      err = e;
+      console.error(e);
+    }
+    try {
+      if (HIST && HIST.fase !== "brasa" && HIST.vistos && HIST.vistos.llegada) HIST.fase = "brasa";
+      const L = $("log");
+      if (L && HIST && HIST.fase === "brasa" && !SAFE && ![...L.querySelectorAll("button")].some((b) => /Ir a Brasa/.test(b.textContent))) {
+        const b = document.createElement("button");
+        b.className = "pri";
+        b.textContent = "Ir a Brasa →";
+        b.onclick = () => {
+          STREAK = 0;
+          L.textContent = "";
+          enterPueblo();
+        };
+        L.append(" ", b);
+      }
+    } catch (e) {}
+    if (err && !r) return;
+    return r;
+  };
+}
