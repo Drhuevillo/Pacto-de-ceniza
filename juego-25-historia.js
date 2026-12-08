@@ -37,7 +37,7 @@ CAMP_IMG.mina = "assets/2b10669cb7d13e21.jpg";
 const FOGATA_BG = "assets/96a2e75d83b848d8.jpg";
 CAMP_IMG.fogata = FOGATA_BG;
 NPCIMG.shiv = new Image();
-NPCIMG.shiv.src = "assets/ebb5d2f3c4debb57.webp";
+NPCIMG.shiv.src = "assets/256ba355b30094c2.webp"; // v108: sprite nuevo de Ronda (sonrisa con boca cerrada)
 function imgShiv() {
   if (!IM.shiv || IM.shiv === IM.h2) {
     let c = null;
@@ -1057,22 +1057,19 @@ const BRANN_REP = 20,
   BRANN_MIS = 3;
 
 // Arte del pueblo: casas repetidas con techos de otro color, la torre, carretas, barriles, rocas, muros.
-const BRASA_BG = "assets/4d6fd7967a8473ce.jpg";
+const BRASA_BG = "assets/f8dcebc8abb4c761.jpg";
 const BRASA_ART = {
-  b_remedios: ["assets/1ea38b264c4ed490.webp", 200, 1], // casa, techo azul
-  b_gremio: ["assets/e31d48a6b3366554.webp", 0, 1.05],
-  b_taberna: ["assets/e31d48a6b3366554.webp", 140, 1],
-  b_mercado: ["assets/0468b98f3a805a79.webp", 0, 1],
-  b_forja: ["assets/c399f6fd58955bf2.webp", 0, 0.85],
-  b_casa1: ["assets/1ea38b264c4ed490.webp", 0, 0.85],
-  b_casa2: ["assets/1ea38b264c4ed490.webp", 90, 0.85],
-  b_casa3: ["assets/1ea38b264c4ed490.webp", 250, 0.85],
-  b_casa4: ["assets/e31d48a6b3366554.webp", 300, 0.8],
-  b_torre: ["assets/406e04173afe268d.webp", 0, 0.9],
-  b_barril: ["assets/aa4f76aefbf7c0b9.webp", 0, 0.42],
-  b_barril2: ["assets/aa4f76aefbf7c0b9.webp", 0, 0.38],
-  b_rocas: ["assets/9aa62b515f2f7c72.webp", 0, 0.5],
-  b_muro: ["assets/b1767f851c232a21.webp", 0, 0.62],
+  // v107: arte nuevo de Ronda (Brasa de herreros). [ruta, tono, escala]
+  b_remedios: ["assets/e8562cd2c3f66874.webp", 0, 1],
+  b_gremio: ["assets/5ea7b166bfe749e9.webp", 0, 1],
+  b_taberna: ["assets/adcdfca64f74470e.webp", 0, 1],
+  b_mercado: ["assets/9ec162702b058b10.webp", 0, 1],
+  b_forja: ["assets/fb6e7c08cd9beeef.webp", 0, 1],
+  b_casa1: ["assets/28cfb43f96bbc291.webp", 0, 1],
+  b_casa2: ["assets/6af07abb87fe0396.webp", 0, 1],
+  b_casa3: ["assets/f40f25a65d2156f5.webp", 0, 1],
+  b_casa4: ["assets/02682fc5e1688758.webp", 0, 1],
+  b_casa5: ["assets/e48b8497d8c1f5d3.webp", 0, 1],
   b_cofre: ["assets/dc2855f9c72669bd.webp", 0, 0.34],
 };
 const BRASA_DEF = [
@@ -1084,30 +1081,18 @@ const BRASA_DEF = [
   ["Casa", "b_casa1", "#d8c8b0"],
   ["Casa", "b_casa2", "#d8c8b0"],
   ["Casa", "b_casa3", "#d8c8b0"],
-  ["Casa", "b_casa4", "#d8c8b0"],
-  ["Torre", "b_torre", "#cfe7ff"],
-  ["Barriles", "b_barril", "#c8a878"],
-  ["Barriles", "b_barril2", "#c8a878"],
-  ["Rocas", "b_rocas", "#aaa"],
-  ["Muro", "b_muro", "#aaa"],
   ["Cofre", "b_cofre", "#c8a878"],
 ];
 const BRASA_FIX = {
-  b_gremio: [2, 2],
-  b_forja: [4, 1],
-  b_torre: [0, 0],
-  b_casa1: [6, 0],
-  b_casa4: [9, 1],
-  b_remedios: [8, 4],
-  b_muro: [0, 4],
-  b_mercado: [5, 4],
-  b_barril: [3, 4],
-  b_casa2: [0, 7],
-  b_taberna: [3, 8],
-  b_casa3: [9, 5],
-  b_rocas: [8, 9],
-  b_barril2: [5, 9],
-  b_cofre: [9, 8],
+  b_gremio: [0, 3],
+  b_forja: [3, 0],
+  b_taberna: [1, 7],
+  b_mercado: [7, 1],
+  b_remedios: [9, 5],
+  b_casa1: [4, 9],
+  b_casa2: [1, 9],
+  b_casa3: [5, 0],
+  b_cofre: [6, 8],
 };
 const BRASA_HERO = [
   [5, 6],
@@ -1341,8 +1326,12 @@ function gremioBrasaUI(lead) {
     });
     const br = B(HIST.brann ? "⚒ Brann (pieza devuelta)" : "⚒ Hablar con Brann", () => brannHablar(say, render, lead));
     if (HIST.brann) br.disabled = true;
-    for (const b of [tab, orl, br]) b.style.cssText += ";width:100%;padding:10px 12px";
-    g.append(tab, orl, br);
+    const xs = [tab, orl, br];
+    // v110: Ximena se recluta acá
+    if (typeof ximenaReclutar === "function" && !(HIST.campo || []).includes("ximena"))
+      xs.push(B("📚 Una mujer entre los libros del gremio", () => ximenaReclutar(lead)));
+    for (const b of xs) b.style.cssText += ";width:100%;padding:10px 12px";
+    g.append(...xs);
     body.append(g);
   });
 }
@@ -1534,7 +1523,7 @@ async function lazarusEscena(iso, laz) {
     [1, "Esa voz... ¿Fray Lazarus? No puede ser. Te enterramos. Yo estuve en tu funeral.", "lean"],
     [0, "Y fue un funeral precioso, me contaron. Lástima que me lo perdí por estar muerto.", "bob"],
     [0, "Pero cuéntame tú: ¿qué es de la Orden? ¿Qué haces sola en una mina, tan lejos de La Santa Espina?", "lean"],
-    [1, "Ya no soy de la Orden. Me expulsaron. No curé esto a tiempo... y ahora es para siempre.", "step"],
+    [1, "Ya no soy de la Orden. Me expulsaron. No curé esto a tiempo... y ahora soy una hemófaga. Para siempre.", "step"],
     [0, "...Ya veo. Entonces somos dos los que la Orden dio por perdidos.", "bob"],
   ], "Fray Lazarus");
   await charla("mina", laz, l, [
@@ -1542,7 +1531,7 @@ async function lazarusEscena(iso, laz) {
     [0, "Curaba enfermos sacándoles el mal de adentro. Saqué tanto que me morí... y ese mal me levantó. Así que aquí estoy, ardiendo por dentro. Literalmente.", "bob"],
     [0, "¿Vamos juntos? Prometo no incendiar a nadie del grupo.", "step"],
   ], "Fray Lazarus");
-  const v = await elegir("FRAY LAZARUS", "Un esqueleto en llamas te ofrece su maza. ¿Qué le contestas?", [
+  const v = await elegir("FRAY LAZARUS", "Un renacido en llamas te ofrece su maza. ¿Qué le contestas?", [
     ["Confiar en él", "confiar", "Más vínculo. Pelea adelante, con la maza."],
     ["Desconfiar", "desconfiar", "Menos vínculo. «Quédate atrás»: arranca con el agua bendita."],
     ["Bromear con él", "bromear", "Vínculo alto. El arma la elige él."],
@@ -2732,4 +2721,18 @@ AN.an_bcuc = async (a, b, A, B, imp) => {
   const p = imp({ col: "#ffc0b0" });
   await pose(a, HOME, 260, elo);
   await p;
+};
+
+/* ---------- v107: en Brasa los personajes se dibujan a escala de las casas ---------- */
+const PUEBLO_ESC = 0.42;
+const _drawUPueblo = window.drawU;
+window.drawU = function (u, now) {
+  if (!SAFE || !u || (u.npc && (LOCS[u.role] || BLDG[u.role]))) return _drawUPueblo.apply(this, arguments);
+  const s0 = S;
+  S = s0 * (PUEBLO ? PUEBLO_ESC : 0.55); // v107: también en el campamento, a escala de las carpas
+  try {
+    return _drawUPueblo.apply(this, arguments);
+  } finally {
+    S = s0;
+  }
 };

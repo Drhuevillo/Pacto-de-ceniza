@@ -402,6 +402,7 @@ const infoText = (u) =>
         (u.race === "elemental" && u.element ? " de " + u.element : "")
       : "") +
     (u.vamp ? " · Vampirismo" : "") +
+    (!u.team && !u.npc && !u.summ ? " · Ánimo " + (u.animo == null ? 70 : u.animo) : "") +
     (u.pile ? " · Pila de huesos" : "") +
     (u.cls && CLS[u.cls] ? " · " + clsN(u.cls, u) : "") +
     (u.role && ROLE[u.role] ? " · " + ROLE[u.role] : "") +
@@ -476,7 +477,8 @@ cv.addEventListener("pointerup", async (ev) => {
       : mode === "atk"
         ? unitAtPx(px, py, (x) => tg.includes(x))
         : unitAtPx(px, py);
-  if (su && (!u || su !== u)) ((u = su), (t = [u.c, u.r]));
+  // v107: manda la casilla tocada; el dibujo solo cuenta si la casilla está vacía (o al elegir objetivo)
+  if (su && (!u || (mode === "atk" && su !== u && !tg.includes(u)))) ((u = su), (t = [u.c, u.r]));
   if (u) info(u);
   if (mode === "menu" || mode === "inv") return;
   if (mode === "atk") {

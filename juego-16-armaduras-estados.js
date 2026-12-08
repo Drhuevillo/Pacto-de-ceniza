@@ -92,7 +92,7 @@ function armSmith(body, render, say, u) {
   body.append(E("b", "color:#f0d58c", "Armaduras"));
   armStock.forEach((a) => {
     const own = (u.ar || []).some((z) => z.n === a.n),
-      p = armPrice(a),
+      p = typeof campPrecio === "function" ? campPrecio(armPrice(a)) : armPrice(a), // v110: recargo
       r = E("div", "display:flex;gap:8px;align-items:center;justify-content:space-between");
     r.append(
       E(

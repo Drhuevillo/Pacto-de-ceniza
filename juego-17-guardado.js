@@ -241,7 +241,8 @@ function titleShow() {
     svBtn("Cargar partida", () => openSV("title")),
   );
   bx.append(svEl("p", "sm", "El juego guarda solo al empezar cada ronda."));
-  bx.append(svEl("p", "ver", "VERSIÓN " + PACTO_VER));
+  // ?v=1090 → "v109": desde la v106 el último dígito es la compilación y no se muestra
+  bx.append(svEl("p", "ver", "v" + (PACTO_VER.length >= 4 ? PACTO_VER.slice(0, -1) : PACTO_VER)));
   o.append(bx);
   document.body.append(o);
 }

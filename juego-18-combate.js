@@ -1053,7 +1053,7 @@ async function strike(a, b, counter, mul = 1, dbl) {
                   elAdd(a, t) +
                   chAdd(a, counter) +
                   bAdd(a, counter),
-              ) * elMul(a, t),
+              ) * elMul(a, t) * (typeof dmgMulExtra === "function" ? dmgMulExtra(a, t) : 1), // v110: debilidades de libros y ánimo
             ) * (crit ? 2 : 1),
           ),
     };

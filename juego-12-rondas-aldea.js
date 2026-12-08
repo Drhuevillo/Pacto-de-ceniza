@@ -468,7 +468,7 @@ function mercaderUI() {
     body.append(E("b", "color:#f0d58c", "Comprar"));
     const free = isThief(u) && !u.freeBuy;
     const row = (txt, price, fn, dis) => {
-      const pr = free ? 0 : price,
+      const pr = free ? 0 : typeof campPrecio === "function" ? campPrecio(price) : price, // v110: recargo del campamento
         r = E("div", "display:flex;gap:8px;align-items:center;justify-content:space-between");
       r.append(
         E("span", "flex:1 1 auto", txt + " — " + (free ? "GRATIS (primera compra)" : pr + " oro")),

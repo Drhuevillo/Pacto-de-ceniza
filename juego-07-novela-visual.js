@@ -377,9 +377,11 @@ function vnCurar(h, p, L) {
 function vnVamp(h, p, L) {
   const H = h.name,
     P = p.name;
+  // La Orden de la Santa Espina (Lazarus, Isolde) nunca dice "vampiro": dice hemófago/hemófaga.
+  const orden = h.img === "h8" ? "Lo sé. Es el mal de los hemófagos. Respira, voy a limpiarte la marca de la mordida." : h.img === "h3" ? "Lo sé. Soy hemófaga: conozco esa sed. Respira, voy a limpiarte la marca de la mordida." : "Lo sé. Respira. Voy a limpiarte la marca de la mordida.";
   return [
     [1, "Siento la sed… cada vez más fuerte.", "droop", "…"],
-    [0, "Lo sé. Respira. Voy a limpiarte la marca de la mordida.", "lean"],
+    [0, orden, "lean"],
     [1, "¿Y si no funciona?", "shake", "?"],
     [0, "Funcionará. Confía en mí, " + P + ".", "step"],
     [0, "Luz, quédate con ella… ¡ahora!", "hop", "!"],
@@ -609,6 +611,7 @@ function vnPortrait(u, want) {
 }
 /* reproduce una escena; opts: {title, black:true (cierra a negro al terminar)} */
 /** Reproduce una escena de novela visual: fondo, retratos, diálogos y callback final. */
+const cls0 = (p) => (p.classList.contains("L") || /\bL/.test(p.className) ? "r" : "l");
 function vnPlay(bgKey, A, B, lines, done, opts) {
   opts = opts || {};
   let ov = $("vn");
@@ -810,7 +813,9 @@ function vnPlay(bgKey, A, B, lines, done, opts) {
     if (w >= 0) {
       const tp = pairPt && w < 2 ? pairPt : pts[w];
       setFx(tp, l[2]);
-      emote(tp, l[3]);
+      // v107: caras con expresión (Shivalva). La marca "lengua" cambia la cara y no se muestra como emoji.
+      if (typeof vnCara === "function") vnCara(ppl[w], tp, l, cls0(tp));
+      emote(tp, l[3] === "lengua" ? "♥" : l[3]);
     }
     full = gtxt(l[1], w >= 0 ? ppl[w] : null, w >= 0 ? ppl.find((_, k) => k !== w) : null);
     hist[i] = { n: nm.textContent, t: full };

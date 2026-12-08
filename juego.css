@@ -729,3 +729,132 @@ body.full.fsmn #bar #end {
 #menu button:disabled small {
   color: #7d7560;
 }
+
+/* ===== v107 ===== */
+/* barra fija del jefe (compacta: una sola línea) */
+#jefeBar {
+  position: absolute;
+  left: 50%;
+  top: 0.8cqw;
+  transform: translateX(-50%);
+  z-index: 5;
+  width: min(38cqw, 460px);
+  display: flex;
+  align-items: center;
+  gap: 0.8cqw;
+  padding: 0.35cqw 0.9cqw;
+  border: 1px solid #8a2c22;
+  border-radius: 6px;
+  background: rgba(14, 8, 10, 0.78);
+  pointer-events: none;
+  font-family: Georgia, serif;
+  color: #ffd7c4;
+  text-shadow: 1px 1px 0 #000;
+  font-size: clamp(9px, 1.3cqw, 15px);
+  white-space: nowrap;
+}
+#jefeBar[hidden] {
+  display: none;
+}
+#jefeBar b {
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+#jefeBar .jb {
+  flex: 1;
+  height: max(5px, 0.8cqw);
+  border: 1px solid #000;
+  background: #2b0d0d;
+  border-radius: 3px;
+  overflow: hidden;
+}
+#jefeBar .jb i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #b3261e, #ff6b3d);
+  transition: width 0.3s;
+}
+/* paneles que se aclaran cuando hay alguien debajo */
+#cpanel,
+#turnbar {
+  transition: opacity 0.25s;
+}
+#cpanel.aclarado,
+#turnbar.aclarado {
+  opacity: 0.28;
+  pointer-events: none;
+}
+#turnbar.aclarado #tbSlots button {
+  pointer-events: none;
+}
+/* retratos más angostos */
+#turnbar {
+  width: calc(var(--w, 7.5) * 0.78cqw);
+}
+/* ficha más chica */
+#cpanel {
+  width: 24cqw;
+  max-width: 340px;
+}
+/* botones de abajo más chicos */
+#bar button {
+  padding: 5px 9px;
+  font-size: 13px;
+}
+#centrarBtn {
+  font-size: 16px;
+}
+body.full #centrarBtn {
+  right: 6px;
+  top: 44px;
+  padding: 5px 9px;
+}
+body.full.fsm #bar #end,
+body.full.fsm #bar #cancel {
+  min-height: 34px;
+  font-size: calc(var(--fz) * 0.95);
+}
+body.full.fsm #bar #end {
+  bottom: calc(6px + 34px + 6px + 34px + 6px);
+}
+body.full.fsm #bar #cancel {
+  bottom: calc(6px + 34px + 6px);
+}
+body.full.fsm #bar #rl,
+body.full.fsm #bar #rr {
+  min-height: 34px;
+}
+body.full.fsmn #bar #rl {
+  bottom: 46px;
+}
+body.full.fsmn #bar #cancel {
+  bottom: 86px;
+}
+body.full.fsmn #bar #end {
+  bottom: 126px;
+}
+body.full.fsm #bar #centrarBtn {
+  left: auto;
+  right: 5px;
+  top: 42px;
+  bottom: auto;
+  width: 34px;
+  min-width: 34px;
+  min-height: 32px;
+  padding: 3px 0;
+}
+/* la barra de arriba no se sale de la pantalla */
+#hud {
+  min-width: 0;
+}
+body.full #hud {
+  left: 6px;
+  max-width: calc(100vw - 58px);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 2px;
+}
+#hudx {
+  flex-wrap: wrap;
+  min-width: 0;
+}

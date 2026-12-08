@@ -189,7 +189,7 @@ const RACES = [
     pd: "Mejora adicional aleatoria al subir de nivel.",
     ok: false,
     why: "Todavía no hay niveles.",
-    rel: "Odia: Orco (−40), Demonio (−60), Esqueleto (−50). Le cae bien: Elfo (+20). Entra fácil a pueblos humanos.",
+    rel: "Odia: Orco (−40), Demonio (−60), Renacido (−50). Le cae bien: Elfo (+20). Entra fácil a pueblos humanos.",
   },
   {
     id: "orco",
@@ -203,7 +203,8 @@ const RACES = [
   },
   {
     id: "esqueleto",
-    n: "Esqueleto",
+    n: "Renacido",
+    lore: "Los Renacidos murieron y volvieron porque algo los ata a este mundo: algo pendiente o algo que no pudieron soltar. No se pudren, pero tampoco se regeneran: lo que pierden lo recomponen con huesos y carne de otros. La carne que les queda conserva el color de la raza que fueron en vida (los elementales nunca regresan así). Quien no se recompone termina como esqueleto salvaje. En la Santa Espina, unos quieren destruirlos y otros creen que pueden redimirse.",
     m: { def: 2 },
     x: "−1 velocidad",
     pa: "Pila de huesos",
@@ -530,7 +531,7 @@ const SUBRAZAS = {
   demonio: [{ id: "demonia", n: "Demonia", src: "assets/7f1e1423cc1536c0.webp" }],
   orco: [{ id: "orca", n: "Orca", src: "assets/93dce9078a5359da.webp" }],
   goblin: [{ id: "goblin", n: "Goblin", src: "assets/99819e5d43fd6c5d.webp" /* v102: el pelo rojo viejo no calza en la Goblin nueva (otras proporciones): vuelve cuando el creador haga el suyo */ }],
-  esqueleto: [{ id: "esqueleto", n: "Esqueleto", src: "assets/0aad7de735ffc4ce.webp" }],
+  esqueleto: [{ id: "esqueleto", n: "Renacido", src: "assets/0aad7de735ffc4ce.webp" }],
   elemental: [
     { id: "elem_fuego", n: "Fuego", el: "fuego", src: "assets/663f3c1a17cbf7b0.webp", fx: ["assets/c950e3ae0e943174.webp"] },
     { id: "elem_hielo", n: "Hielo", el: "hielo", src: "assets/95bbfa60686c2b0c.webp" },
@@ -914,7 +915,7 @@ saved = JSON.parse(JSON.stringify(state));
 /* ---- Sexo (v99): cambia nombres, textos y clases; el arte del cuerpo es el mismo por ahora ---- */
 const esH = () => state.sex === "m",
   gxc = (f, m) => (esH() ? m : f),
-  RACE_F = { humano: "Humana", orco: "Orca", elfo: "Elfa", enano: "Enana", demonio: "Demonio / Oscura" },
+  RACE_F = { humano: "Humana", orco: "Orca", elfo: "Elfa", enano: "Enana", demonio: "Demonio / Oscura", esqueleto: "Renacida" },
   CLASE_M = { espadachina: "Espadachín", guerrera: "Guerrero", ladron: "Ladrón", domadora: "Domador", curandera: "Curandero" },
   raceN = (r) => (esH() ? r.n : RACE_F[r.id] || r.n),
   claseN = (k) => (esH() && CLASE_M[k.id]) || k.n,
@@ -1257,6 +1258,7 @@ function buildRace() {
   const fs = finalStats();
   const H = [];
   H.push("<p><b>" + raceN(r) + (r.id === "elemental" ? " de " + el.n : "") + "</b></p>");
+  if (r.lore) H.push("<p><i>" + r.lore + "</i></p>");
   H.push(
     "<p>Modificadores: " +
       ms +

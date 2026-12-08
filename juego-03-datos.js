@@ -175,7 +175,7 @@ const lootLog = [];
 const RNF = {
   humano: "Humana",
   orco: "Orca",
-  esqueleto: "Esqueleto",
+  esqueleto: "Renacida",
   elfo: "Elfa",
   goblin: "Goblin",
   elemental: "Elemental",
@@ -215,7 +215,7 @@ const HM = {
 const RN = {
   humano: "Humano",
   orco: "Orco",
-  esqueleto: "Esqueleto",
+  esqueleto: "Renacido",
   elfo: "Elfo",
   goblin: "Goblin",
   elemental: "Elemental",

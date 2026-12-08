@@ -345,6 +345,7 @@ function drawU(u, now) {
   if (u.img === "h8" && !u.pile && typeof dibujarLlamasH8 === "function")
     dibujarLlamasH8(u, x, y, u.scx * ivx, u.scy * iv, now, u.alpha * (u.done && u.alive ? 0.55 : 1) * (u._fade === undefined ? 1 : u._fade));
   if (u.npc && u.alive) {
+    if (!u.sinCartel) {
     g.save();
     g.globalAlpha = 1;
     g.font = "bold 15px Georgia";
@@ -352,10 +353,21 @@ function drawU(u, now) {
     g.lineWidth = 4;
     g.strokeStyle = "#000";
     g.fillStyle = u.tagc || "#ffe9a8";
-    const ty = P.y + 16 - h - 8;
+    // v107: en Brasa el nombre va sobre la fachada, con fondo oscuro, para que no se confunda de edificio
+    const enFachada = typeof PUEBLO !== "undefined" && PUEBLO && LOCS[u.role];
+    const ty = Math.max(18, enFachada ? P.y + 16 - h * 0.42 : P.y + 16 - h - 8);
+    if (enFachada) {
+      const tw = g.measureText(u.name).width + 14;
+      g.fillStyle = "rgba(10,8,12,.72)";
+      g.beginPath();
+      g.roundRect(P.x - tw / 2, ty - 15, tw, 21, 6);
+      g.fill();
+      g.fillStyle = u.tagc || "#ffe9a8";
+    }
     g.strokeText(u.name, P.x, ty);
     g.fillText(u.name, P.x, ty);
     g.restore();
+    }
   } else if (u.alive) {
     const bw = u.boss ? 100 : 60,
       bx = P.x - bw / 2 + u.ox * 0.5,
