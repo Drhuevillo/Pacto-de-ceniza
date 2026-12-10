@@ -49,6 +49,10 @@ La parte `?v=99` de los enlaces fuerza al navegador a bajar la versión nueva (a
 | `juego-19-menu-acciones.js` | Cámara, menú y habilidades | Cámara, menú de acciones, habilidades especiales, inventario, pantalla completa y zoom. |
 | `juego-20-interfaz-entrada.js` | Interfaz y entrada | Barra de aliados, panel de héroe, mensajes y manejo de toques. |
 | `juego-21-render-arranque.js` | Dibujo y arranque | Dibujo del suelo/unidades/efectos, bucle principal, precarga y arranque. |
+| `juego-31-vinculos.js` | Charlas de fogata (v112) | Tags ocultos (`vTags`), fichas propias para todos (`vFichaEnsure`), guiones por pareja/tags (`VGUIONES`), compositor y registro de no repetidos. Ver `TAGS_OCULTOS.md`. |
+| `juego-32-vinculos-canon.js` | Charlas de fogata (v112) | 19 guiones de parejas canónicas (primer encuentro). |
+| `juego-33-vinculos-profundos.js` | Charlas de fogata (v112) | Segunda charla de cada una de las 28 parejas (banda 1-2). |
+| `juego-34-interludio-lazarus-ondra.js` | Corte a negro (v112) | `interludioNegro`, línea `[-9, texto]` en guiones y la escena de Fray Lazarus con Ondra. |
 
 ## «Si falla X, mirá…»
 - **Pantalla de carga / "Faltan N archivos"** → `pagina-carga.js`, `lista-assets.js`, carpeta `assets/`.

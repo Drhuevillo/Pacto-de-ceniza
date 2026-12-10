@@ -1396,7 +1396,7 @@ function torreUI(npc, lead) {
       b = ro[cB],
       same = a === b;
     body.append(
-      E("div", "color:#cfe9c8", "Acciones de campamento: " + CAMPA),
+      E("div", "color:#cfe9c8", "Acciones de campamento: " + Math.max(0, CAMPA)),
       unitSel(ro, cA, (v) => {
         cA = v;
         render();
@@ -1465,12 +1465,12 @@ function torreUI(npc, lead) {
       B(
         "Reforzar amistad (+2 · 1 acción)",
         () => {
-          CAMPA--;
+          CAMPA = Math.max(0, CAMPA - 1);
           const L0 = blv(bl(a, b));
           bondUp(a, b, 2, "amistad");
           go("gremio", vnAmistad(a, b, L0), "Reforzar amistad");
         },
-        same || !CAMPA,
+        same || CAMPA < 1,
       ),
     );
   });
@@ -1516,7 +1516,7 @@ function tabernaUI() {
 function campCuraExtra(body, render, say) {
   const ro = campRoster();
   if (ro.length < 2) return;
-  body.append(E("b", "color:#f0d58c", gtxt("Cuidados entre aliadas · 1 acción (" + CAMPA + ")")));
+  body.append(E("b", "color:#f0d58c", gtxt("Cuidados entre aliadas · 1 acción (" + Math.max(0, CAMPA) + ")")));
   if (cA >= ro.length) cA = 0;
   if (cB >= ro.length) cB = Math.min(1, ro.length - 1);
   const a = ro[cA],
@@ -1542,7 +1542,7 @@ function campCuraExtra(body, render, say) {
         const bf = b.hp;
         b.hp = Math.min(b.mhp, b.hp + n);
         const L0 = blv(bl(a, b));
-        CAMPA--;
+        CAMPA = Math.max(0, CAMPA - 1);
         addB(a, b, 1);
         say(
           a.name +
@@ -1561,7 +1561,7 @@ function campCuraExtra(body, render, say) {
         );
         render();
       },
-      same || !CAMPA || !b.alive || b.hp >= b.mhp,
+      same || CAMPA < 1 || !b.alive || b.hp >= b.mhp,
     ),
   );
 }

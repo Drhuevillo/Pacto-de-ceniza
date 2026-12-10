@@ -91,7 +91,7 @@ function campUI() {
   const top = el("div", "top");
   top.append(
     el("h2", "", "Campamento · ronda " + ROUND + " superada"),
-    el("span", "act", "Acciones: " + CAMPA),
+    el("span", "act", "Acciones: " + Math.max(0, CAMPA)),
   );
   if (SAFE) {
     const bk = el("button", "a", "← Volver al campamento");
@@ -211,7 +211,7 @@ function campUI() {
       btn(
         "Reforzar amistad (+2 · 1 acción)",
         () => {
-          CAMPA--;
+          CAMPA = Math.max(0, CAMPA - 1);
           const L = blv(bl(a, b));
           bondUp(a, b, 2, "amistad");
           campVN(
@@ -222,7 +222,7 @@ function campUI() {
             "Reforzar amistad",
           );
         },
-        same || !CAMPA,
+        same || CAMPA < 1,
       ),
     );
     pn.append(r2);
@@ -257,7 +257,7 @@ function campUI() {
           const bf = b.hp;
           b.hp = Math.min(b.mhp, b.hp + n);
           const L0 = blv(bl(a, b));
-          CAMPA--;
+          CAMPA = Math.max(0, CAMPA - 1);
           addB(a, b, 1);
           campMsg =
             a.name +
@@ -274,7 +274,7 @@ function campUI() {
             ".";
           campVN("casa", a, b, vnCurar(a, b, L0), "Casa de la curandera · Curación");
         },
-        same || !CAMPA || !b.alive || b.hp >= b.mhp,
+        same || CAMPA < 1 || !b.alive || b.hp >= b.mhp,
       ),
     );
     pn.append(r2);
@@ -287,7 +287,7 @@ function campUI() {
             "Curar vampirismo de " + u.name + " (1 acción)",
             () => {
               u.vamp = false;
-              CAMPA--;
+              CAMPA = Math.max(0, CAMPA - 1);
               const hh =
                 (a && a !== u && a) ||
                 ro.find((z) => z !== u && z.healer) ||
@@ -307,7 +307,7 @@ function campUI() {
                 );
               else campUI();
             },
-            !CAMPA,
+            CAMPA < 1,
           ),
         ),
       );
@@ -749,7 +749,7 @@ function toAlly(u) {
 }
 /** Recluta a un prisionero. */
 function prisRecruit(u) {
-  CAMPA--;
+  CAMPA = Math.max(0, CAMPA - 1);
   if (CARCEL.includes(u)) {
     carcelSacar(u);
     (SAFE && SAVED ? SAVED.U : U).push(u);
@@ -842,7 +842,7 @@ function prisUI(pn, el, btn) {
           prisRecruit(u);
           campUI();
         },
-        !CAMPA || full,
+        CAMPA < 1 || full,
       ),
       btn("Liberar", () => {
         prisRelease(u);
@@ -865,7 +865,7 @@ function prisUI(pn, el, btn) {
               bTame(d, u);
               campUI();
             },
-            !CAMPA || d.beasts.length >= 4,
+            CAMPA < 1 || d.beasts.length >= 4,
           ),
         );
       }

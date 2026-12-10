@@ -230,7 +230,7 @@ function bRound() {
 function bTame(d, u) {
   bInit(d);
   d.beasts.push(newBeast(u.species));
-  CAMPA--;
+  CAMPA = Math.max(0, CAMPA - 1);
   prisRelease(u);
   campMsg =
     u.name +
